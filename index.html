@@ -1,0 +1,2673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Spell Quest</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;font-family:'Segoe UI',sans-serif;overflow:hidden;background:#4a5abf}
+
+/* ── screens ── */
+.screen{position:fixed;inset:0;display:none;width:100%;height:100%}
+.screen.active{display:flex}
+
+/* ── backgrounds ── */
+.bg-blue{background:radial-gradient(ellipse at 25% 35%,#7c8de8 0%,#5c6bc0 35%,#4a5abf 65%,#6b8dd6 100%)}
+.bg-pink{
+  background:#c2185b;
+  background-image:radial-gradient(circle,rgba(255,255,255,.07) 1px,transparent 1px);
+  background-size:22px 22px
+}
+
+/* ── top nav ── */
+.top-nav{position:absolute;top:14px;right:18px;display:flex;gap:12px;align-items:center;z-index:200}
+.nav-flags{
+  background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.35);
+  border-radius:12px;
+  padding:7px 12px;
+  font-size:1.3rem;
+  cursor:pointer;
+  transition:all .2s;
+  backdrop-filter:blur(4px)
+}
+.nav-flags:hover{background:rgba(255,255,255,.32);transform:scale(1.08)}
+.nav-avatar{
+  width:50px;height:50px;border-radius:50%;
+  background:rgba(255,255,255,.18);
+  border:3px solid rgba(255,255,255,.5);
+  cursor:pointer;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s
+}
+.nav-avatar:hover{transform:scale(1.1);border-color:#fff}
+.nav-avatar svg{width:50px;height:50px}
+
+/* ══════════════════════════════════════
+   PROFILE & STATS SCREENS
+══════════════════════════════════════ */
+#profile-screen,#stats-screen{flex-direction:column;align-items:center;justify-content:center;gap:0}
+.prof-back{position:absolute;top:16px;left:18px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 14px;font-size:.9rem;color:#fff;font-weight:700;cursor:pointer;transition:all .15s}
+.prof-back:hover{background:rgba(255,255,255,.3)}
+.prof-avatar-wrap{width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:4px solid rgba(255,255,255,.5);overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.prof-avatar-wrap svg{width:120px;height:120px}
+.prof-username{font-size:1.6rem;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.3);margin-bottom:28px}
+.prof-menu{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.prof-menu-btn{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:22px 28px;background:rgba(255,255,255,.18);
+  border:2.5px solid rgba(255,255,255,.4);border-radius:20px;
+  cursor:pointer;transition:all .22s;color:#fff;min-width:140px;
+  backdrop-filter:blur(6px)
+}
+.prof-menu-btn:hover{background:rgba(255,255,255,.32);transform:translateY(-4px);box-shadow:0 10px 28px rgba(0,0,0,.2)}
+.prof-menu-btn .pm-icon{font-size:2.4rem}
+.prof-menu-btn .pm-label{font-size:1rem;font-weight:800}
+/* stats */
+.stats-card{background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);border-radius:24px;padding:32px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;backdrop-filter:blur(8px);min-width:280px}
+.stats-title{font-size:1.5rem;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.3)}
+.xp-display{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.xp-number{font-size:3rem;font-weight:900;color:#ffd54f;text-shadow:0 2px 12px rgba(0,0,0,.4);line-height:1}
+.xp-label{font-size:.85rem;font-weight:700;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:1px}
+.xp-bar-wrap{width:100%;background:rgba(255,255,255,.15);border-radius:20px;height:14px;overflow:hidden}
+.xp-bar{height:100%;background:linear-gradient(90deg,#ffd54f,#ffb300);border-radius:20px;transition:width .6s ease}
+.stats-row{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.stat-chip{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.12);border-radius:14px;padding:12px 18px}
+.stat-chip .sc-val{font-size:1.5rem;font-weight:900;color:#fff}
+.stat-chip .sc-lbl{font-size:.75rem;font-weight:600;color:rgba(255,255,255,.7);text-transform:uppercase}
+
+/* leaderboard */
+#leaderboard-screen{flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:32px 0 48px}
+.lb-title{font-size:1.8rem;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.3);margin-bottom:6px}
+.lb-subtitle{font-size:.85rem;color:rgba(255,255,255,.65);font-weight:600;margin-bottom:24px}
+.lb-list{display:flex;flex-direction:column;gap:10px;width:90%;max-width:480px}
+.lb-row{
+  display:flex;align-items:center;gap:14px;
+  background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.25);
+  border-radius:16px;padding:12px 18px;
+  backdrop-filter:blur(6px);
+}
+.lb-row.lb-me{background:rgba(255,214,64,.18);border-color:rgba(255,214,64,.55)}
+.lb-rank{font-size:1.2rem;font-weight:900;color:#ffd54f;min-width:32px;text-align:center}
+.lb-rank.gold{color:#ffd700;font-size:1.5rem}
+.lb-rank.silver{color:#c0c0c0;font-size:1.35rem}
+.lb-rank.bronze{color:#cd7f32;font-size:1.3rem}
+.lb-av{width:44px;height:44px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.18);flex-shrink:0;border:2px solid rgba(255,255,255,.3)}
+.lb-av svg{width:44px;height:44px}
+.lb-info{flex:1;display:flex;flex-direction:column;gap:2px}
+.lb-name{font-size:1rem;font-weight:800;color:#fff}
+.lb-xp{font-size:.8rem;font-weight:700;color:rgba(255,255,255,.7)}
+.lb-xp span{color:#ffd54f;font-weight:900}
+.lb-empty{color:rgba(255,255,255,.5);font-size:.95rem;text-align:center;padding:40px 0}
+
+/* ══════════════════════════════════════
+   GRADE SELECT SCREEN
+══════════════════════════════════════ */
+#grade-screen{flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:32px 0 40px}
+.grade-title{
+  font-size:2rem;font-weight:900;color:#fff;
+  text-shadow:0 3px 12px rgba(0,0,0,.3);
+  margin-bottom:6px;letter-spacing:.5px
+}
+.grade-subtitle{
+  font-size:.9rem;color:rgba(255,255,255,.75);
+  margin-bottom:24px;font-weight:600
+}
+.grade-grid{
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:14px;max-width:700px;width:90%;padding:0 12px
+}
+.grade-btn{
+  background:rgba(255,255,255,.18);
+  border:2.5px solid rgba(255,255,255,.4);
+  border-radius:18px;padding:16px 10px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  cursor:pointer;transition:all .22s;
+  backdrop-filter:blur(6px);color:#fff;
+  width:calc(33.333% - 10px);box-sizing:border-box
+}
+.grade-btn:hover{background:rgba(255,255,255,.32);transform:translateY(-4px);box-shadow:0 10px 28px rgba(0,0,0,.2)}
+.grade-btn .g-emoji{font-size:2rem;line-height:1}
+.grade-btn .g-name{font-size:.95rem;font-weight:800;letter-spacing:.3px}
+.grade-btn .g-hint{font-size:.68rem;font-weight:600;opacity:.7;text-align:center}
+
+/* ══════════════════════════════════════
+   TRACK SCREEN
+══════════════════════════════════════ */
+#track-screen{flex-direction:column;align-items:stretch}
+.track-header{
+  position:absolute;top:0;left:0;right:0;
+  padding:16px 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  z-index:100
+}
+.set-label{
+  color:#fff;font-size:1.3rem;font-weight:800;
+  text-shadow:0 2px 8px rgba(0,0,0,.35);
+  background:rgba(255,255,255,.15);
+  padding:6px 16px;border-radius:20px;
+  border:1.5px solid rgba(255,255,255,.3);
+  position:absolute;left:50%;transform:translateX(-50%);
+  pointer-events:none
+}
+.grade-back-btn{
+  background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.3);
+  border-radius:10px;padding:6px 14px;
+  font-size:.9rem;color:#fff;font-weight:700;
+  cursor:pointer;transition:all .15s
+}
+.grade-back-btn:hover{background:rgba(255,255,255,.3)}
+.track-footer{
+  position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  display:flex;gap:14px;align-items:center;z-index:100
+}
+.track-nav-btn{
+  padding:11px 26px;background:rgba(255,255,255,.18);
+  border:2.5px solid rgba(255,255,255,.38);border-radius:16px;
+  color:#fff;font-size:.92rem;font-weight:800;cursor:pointer;
+  transition:all .2s;backdrop-filter:blur(6px);
+  box-shadow:0 4px 16px rgba(0,0,0,.15)
+}
+.track-nav-btn:hover{background:rgba(255,255,255,.32);transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.track-nav-btn:disabled{opacity:.28;cursor:not-allowed;transform:none;box-shadow:none}
+.page-pip{color:rgba(255,255,255,.65);font-size:.8rem;font-weight:700;white-space:nowrap;letter-spacing:.3px}
+
+.track-container{position:relative;width:100%;height:100%}
+.track-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* node */
+.level-node{
+  position:absolute;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer
+}
+.node-circle{
+  width:78px;height:78px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.55rem;font-weight:900;
+  border:4px solid rgba(255,255,255,.3);
+  transition:transform .2s,box-shadow .2s;
+  position:relative;
+  box-shadow:0 8px 24px rgba(0,0,0,.25)
+}
+.node-circle:hover{transform:scale(1.1)}
+.node-locked{background:#9e9e9e;cursor:not-allowed}
+.node-locked:hover{transform:none}
+.node-unlocked{background:linear-gradient(145deg,#d4a96a,#c4954a);color:#fff}
+.node-current{
+  background:linear-gradient(145deg,#e8c080,#d4a96a);color:#fff;
+  animation:pulse-node 1.8s ease-in-out infinite
+}
+.node-done{background:linear-gradient(145deg,#66bb6a,#43a047);color:#fff}
+.node-minigame{background:linear-gradient(145deg,#ab47bc,#8e24aa);color:#fff}
+.node-quiz{
+  width:88px;height:88px;font-size:2.2rem;
+  background:linear-gradient(145deg,#fdd835,#f9a825);color:#5d4037;
+  border-color:rgba(255,255,255,.55)
+}
+.node-quiz-done{
+  width:88px;height:88px;font-size:2.2rem;
+  background:linear-gradient(145deg,#ff8f00,#e65100);color:#fff;
+  border-color:rgba(255,255,255,.5)
+}
+@keyframes pulse-node{
+  0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.25),0 0 0 0 rgba(212,169,106,.55)}
+  50%{box-shadow:0 8px 24px rgba(0,0,0,.25),0 0 0 18px rgba(212,169,106,0)}
+}
+.node-tag{
+  margin-top:8px;font-size:.72rem;color:rgba(255,255,255,.85);
+  font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap
+}
+.lock-icon{position:absolute;bottom:-4px;right:-4px;font-size:.9rem}
+
+/* ══════════════════════════════════════
+   GAME SCREEN
+══════════════════════════════════════ */
+#game-screen{align-items:stretch}
+.game-layout{
+  display:flex;width:100%;height:100%;
+  align-items:center;padding:0 30px 0 20px
+}
+/* Robot side */
+.robot-side{
+  flex:0 0 46%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px
+}
+.robot-wrap{animation:rfloat 3.2s ease-in-out infinite}
+.robot-svg{width:260px}
+@keyframes rfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes rbounce{
+  0%{transform:translateY(0) scale(1)}
+  25%{transform:translateY(-20px) scale(1.06)}
+  60%{transform:translateY(-6px) scale(.97)}
+  100%{transform:translateY(0) scale(1)}
+}
+@keyframes rshake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-10px) rotate(-3deg)}
+  40%{transform:translateX(10px) rotate(3deg)}
+  60%{transform:translateX(-7px)}80%{transform:translateX(7px)}
+}
+.robot-wrap.rbounce{animation:rbounce .7s ease forwards}
+.robot-wrap.rshake{animation:rshake .5s ease forwards}
+
+.speech-bubble{
+  background:rgba(255,255,255,.95);
+  border-radius:14px;padding:9px 18px;
+  font-size:.9rem;font-weight:700;color:#3949ab;
+  text-align:center;min-width:180px;
+  box-shadow:0 4px 16px rgba(0,0,0,.15);
+  opacity:0;transform:translateY(6px);
+  transition:opacity .3s,transform .3s;
+  position:relative
+}
+.speech-bubble::before{
+  content:'';position:absolute;top:-10px;left:50%;
+  transform:translateX(-50%);
+  border:10px solid transparent;
+  border-top:0;border-bottom-color:rgba(255,255,255,.95)
+}
+.speech-bubble.show{opacity:1;transform:translateY(0)}
+
+/* Spelling side */
+.spell-side{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;padding:20px
+}
+.level-label{color:rgba(255,255,255,.75);font-size:.88rem;font-weight:600;text-align:center}
+.level-label strong{color:#fff;font-size:1.05rem}
+.score-dots{display:flex;gap:8px}
+.sdot{
+  width:13px;height:13px;border-radius:50%;
+  background:rgba(255,255,255,.25);
+  border:2px solid rgba(255,255,255,.4);
+  transition:background .3s,border-color .3s
+}
+.sdot.ok{background:#a5d6a7;border-color:#66bb6a}
+.sdot.bad{background:#ef9a9a;border-color:#e53935}
+
+/* The big beige box */
+.spell-box{
+  width:100%;max-width:460px;
+  background:#fdf3e3;border-radius:22px;
+  padding:24px 22px;
+  box-shadow:0 8px 32px rgba(0,0,0,.18);
+  display:flex;flex-direction:column;align-items:center;gap:14px
+}
+.input-row{display:flex;gap:10px;width:100%;align-items:center}
+.mic-btn{
+  width:52px;height:52px;border-radius:50%;flex-shrink:0;
+  background:#5c6bc0;border:none;color:#fff;
+  font-size:1.3rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;box-shadow:0 4px 12px rgba(92,107,192,.4)
+}
+.mic-btn:hover{background:#3949ab;transform:scale(1.1)}
+.mic-btn.speaking{background:#e53935;animation:mpulse .7s ease-in-out infinite}
+@keyframes mpulse{
+  0%,100%{box-shadow:0 4px 12px rgba(229,57,53,.4)}
+  50%{box-shadow:0 4px 24px rgba(229,57,53,.7)}
+}
+#spell-input{
+  flex:1;padding:13px 16px;
+  border:2.5px solid #d4a96a;border-radius:13px;
+  font-size:1.15rem;font-weight:700;letter-spacing:3px;
+  text-align:center;background:#fff;outline:none;
+  transition:border-color .2s;color:#333
+}
+#spell-input:focus{border-color:#5c6bc0}
+#spell-input.ok{border-color:#43a047;background:#e8f5e9}
+#spell-input.bad{border-color:#e53935;background:#fce4e4}
+#spell-input:disabled{opacity:.7}
+.enter-btn{
+  width:52px;height:52px;border-radius:13px;flex-shrink:0;
+  background:#d4a96a;border:none;color:#fff;
+  font-size:1.4rem;font-weight:900;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;box-shadow:0 4px 12px rgba(212,169,106,.4)
+}
+.enter-btn:hover{background:#c4954a;transform:scale(1.05)}
+.enter-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.fb-msg{font-size:.98rem;font-weight:700;min-height:24px;text-align:center}
+.fb-msg.ok{color:#2e7d32}.fb-msg.bad{color:#c62828}
+.hear-row{display:flex;gap:10px;justify-content:center;width:100%}
+.slow-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 18px;border-radius:13px;
+  background:#f5f0e8;border:2px solid #d4a96a;
+  color:#8b6914;font-size:.88rem;font-weight:700;cursor:pointer;
+  transition:all .2s;flex:1
+}
+.slow-btn:hover{background:#d4a96a;color:#fff;border-color:#d4a96a}
+.mic-btn-wide{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 18px;border-radius:13px;flex:1;
+  background:#5c6bc0;border:none;color:#fff;
+  font-size:.88rem;font-weight:700;cursor:pointer;
+  transition:all .2s;box-shadow:0 4px 10px rgba(92,107,192,.35)
+}
+.mic-btn-wide:hover{background:#3949ab}
+.next-btn{
+  padding:11px 32px;background:#5c6bc0;color:#fff;
+  border:none;border-radius:13px;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .2s;display:none
+}
+.next-btn:hover{background:#3949ab;transform:translateY(-2px)}
+
+/* ══════════════════════════════════════
+   MINI-GAME SCREEN
+══════════════════════════════════════ */
+#minigame-screen{align-items:center;justify-content:center;flex-direction:column;padding:20px}
+.mg-card{
+  background:rgba(255,255,255,.95);border-radius:22px;
+  padding:32px 28px;max-width:580px;width:100%;
+  text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)
+}
+.mg-title{font-size:1.7rem;font-weight:900;color:#8e24aa;margin-bottom:4px}
+.mg-sub{font-size:.85rem;color:#888;margin-bottom:6px}
+.mg-ctr{font-size:.82rem;color:#aaa;margin-bottom:12px}
+.scramble-area{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:14px 0}
+.ltile{
+  width:50px;height:50px;border-radius:11px;
+  background:#e8eaf6;border:2.5px solid #5c6bc0;
+  font-size:1.4rem;font-weight:900;color:#3949ab;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .15s;user-select:none
+}
+.ltile:hover{background:#5c6bc0;color:#fff;transform:translateY(-3px)}
+.ltile.used{opacity:.2;cursor:not-allowed;transform:none;pointer-events:none}
+.answer-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.aslot{
+  width:50px;height:50px;
+  border-bottom:4px solid #5c6bc0;
+  font-size:1.4rem;font-weight:900;color:#3949ab;
+  display:flex;align-items:center;justify-content:center
+}
+.aslot.ok{border-color:#43a047;color:#43a047}
+.aslot.bad{border-color:#e53935;color:#e53935}
+.clear-btn{
+  padding:7px 18px;background:#fff;border:2px solid #bbb;
+  border-radius:9px;font-size:.82rem;font-weight:600;color:#888;cursor:pointer;
+  transition:all .15s
+}
+.clear-btn:hover{border-color:#e53935;color:#e53935}
+.mg-fb{font-size:.95rem;font-weight:700;min-height:24px;margin:10px 0}
+.mg-fb.ok{color:#2e7d32}.mg-fb.bad{color:#c62828}
+.mg-next{
+  padding:11px 30px;background:#8e24aa;color:#fff;
+  border:none;border-radius:13px;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .2s;display:none;margin-top:6px
+}
+.mg-next:hover{background:#6a1b9a}
+
+/* ══════════════════════════════════════
+   QUIZ SCREEN
+══════════════════════════════════════ */
+#quiz-screen{align-items:center;justify-content:center;flex-direction:column;padding:20px}
+.quiz-card{
+  background:rgba(255,255,255,.95);border-radius:22px;
+  padding:32px 28px;max-width:580px;width:100%;
+  text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)
+}
+.quiz-title{font-size:1.7rem;font-weight:900;color:#f57f17;margin-bottom:4px}
+.quiz-ctr{font-size:.85rem;color:#aaa;margin-bottom:18px}
+.quiz-choices{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.qc{
+  padding:15px;border:3px solid #e0e0e0;border-radius:13px;
+  background:#fafafa;cursor:pointer;
+  font-size:1.05rem;font-weight:700;color:#444;
+  transition:all .2s
+}
+.qc:hover{border-color:#5c6bc0;color:#5c6bc0;background:#f3f4ff}
+.qc.ok{border-color:#43a047;background:#e8f5e9;color:#2e7d32}
+.qc.bad{border-color:#e53935;background:#fce4e4;color:#c62828}
+.qc:disabled{cursor:not-allowed}
+.quiz-fb{font-size:.95rem;font-weight:700;min-height:24px;margin:12px 0}
+.quiz-fb.ok{color:#2e7d32}.quiz-fb.bad{color:#c62828}
+.quiz-next{
+  padding:11px 30px;background:#f57f17;color:#fff;
+  border:none;border-radius:13px;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .2s;display:none
+}
+.quiz-next:hover{background:#e65100}
+
+/* ══════════════════════════════════════
+   RESULT SCREEN
+══════════════════════════════════════ */
+#result-screen{align-items:center;justify-content:center}
+.res-card{
+  background:rgba(255,255,255,.97);border-radius:22px;
+  padding:40px 36px;max-width:460px;width:90%;
+  text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.35)
+}
+.res-stars{font-size:2.8rem;margin-bottom:8px}
+.res-title{font-size:1.9rem;font-weight:900;color:#5c6bc0;margin-bottom:8px}
+.res-score{font-size:4.2rem;font-weight:900;color:#f9a825;line-height:1;margin:10px 0 4px}
+.res-pct{font-size:.9rem;color:#aaa;margin-bottom:10px}
+.res-msg{font-size:1rem;color:#555;margin-bottom:26px}
+.res-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.res-primary{
+  padding:13px 26px;background:#5c6bc0;color:#fff;
+  border:none;border-radius:13px;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s
+}
+.res-primary:hover{background:#3949ab}
+.res-secondary{
+  padding:13px 26px;background:#fff;color:#5c6bc0;
+  border:2.5px solid #5c6bc0;border-radius:13px;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s
+}
+.res-secondary:hover{background:#5c6bc0;color:#fff}
+
+/* ══════════════════════════════════════
+   AVATAR SCREEN
+══════════════════════════════════════ */
+#avatar-screen{flex-direction:column}
+.av-page-title{
+  color:#fff;font-size:1.7rem;font-weight:900;
+  text-align:center;padding:16px 20px 10px;
+  text-shadow:0 2px 8px rgba(0,0,0,.3);flex-shrink:0
+}
+.av-layout{display:flex;flex:1;overflow:hidden}
+
+/* left preview */
+.av-preview-panel{
+  width:220px;min-width:220px;
+  background:rgba(0,0,0,.2);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;
+  padding:28px 16px 24px;gap:12px
+}
+.av-preview-label{color:#fff;font-size:.9rem;font-weight:700;opacity:.85}
+.av-preview-fig{
+  display:flex;flex-direction:column;align-items:center
+}
+.av-preview-fig .pf-char{width:148px;height:200px}
+.username-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 20px 18px;flex-shrink:0}
+.username-label{color:rgba(255,255,255,.85);font-size:.8rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.username-input{
+  width:260px;padding:9px 14px;border-radius:12px;
+  border:2px solid rgba(255,255,255,.4);
+  background:rgba(255,255,255,.2);
+  color:#fff;font-size:1rem;font-weight:700;
+  text-align:center;outline:none;
+  backdrop-filter:blur(4px)
+}
+.username-input::placeholder{color:rgba(255,255,255,.5);font-weight:400}
+.username-input:focus{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.28)}
+.username-status{font-size:.78rem;font-weight:700;min-height:18px;text-align:center;margin-top:4px;transition:color .2s}
+.save-av-btn{
+  padding:12px 28px;background:#fff;color:#c2185b;
+  border:none;border-radius:13px;font-size:.95rem;font-weight:800;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 14px rgba(0,0,0,.2);margin-top:auto;flex-shrink:0
+}
+.save-av-btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.3)}
+
+/* right options */
+.av-opts-panel{flex:1;overflow-y:auto;padding:16px 20px}
+.av-opts-panel::-webkit-scrollbar{width:5px}
+.av-opts-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:3px}
+
+.av-sec-title{
+  color:#fff;font-size:1.15rem;font-weight:800;
+  margin:16px 0 10px;text-shadow:0 2px 6px rgba(0,0,0,.3)
+}
+.av-sec-title:first-child{margin-top:0}
+
+.skin-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.skin-dot{
+  width:34px;height:34px;border-radius:50%;cursor:pointer;
+  border:3px solid transparent;transition:all .15s
+}
+.skin-dot.sel{border-color:#fff;transform:scale(1.18)}
+
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px;margin-bottom:18px}
+.opt-item{
+  background:rgba(255,255,255,.14);
+  border:2.5px solid transparent;border-radius:14px;
+  padding:10px 6px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:all .18s;min-height:104px;justify-content:center;
+  position:relative
+}
+.opt-item:hover{background:rgba(255,255,255,.24);transform:translateY(-3px)}
+.opt-item.sel{border-color:#fff;background:rgba(255,255,255,.3)}
+.opt-item.locked{opacity:.5}
+.opt-item.locked:hover{background:rgba(255,255,255,.14);transform:none}
+.opt-item svg{width:64px;height:64px}
+.opt-lbl{font-size:.68rem;color:rgba(255,255,255,.85);font-weight:600;text-align:center}
+.lock-badge{
+  position:absolute;top:5px;right:5px;
+  background:rgba(0,0,0,.65);border-radius:8px;
+  padding:2px 6px;font-size:.58rem;color:#fdd835;
+  font-weight:800;pointer-events:none;white-space:nowrap;line-height:1.6
+}
+.gold-counter{
+  position:absolute;top:14px;right:18px;
+  background:rgba(0,0,0,.4);border:2px solid rgba(253,216,53,.55);
+  border-radius:20px;padding:6px 14px;
+  font-size:.95rem;font-weight:800;color:#fdd835;
+  backdrop-filter:blur(4px);z-index:10;
+  text-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:none
+}
+.av-toast{
+  position:absolute;bottom:76px;left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:rgba(0,0,0,.82);color:#fff;
+  padding:10px 22px;border-radius:20px;
+  font-size:.85rem;font-weight:700;
+  opacity:0;transition:opacity .28s,transform .28s;
+  pointer-events:none;z-index:200;white-space:nowrap
+}
+.av-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.res-gold{font-size:1.05rem;font-weight:800;color:#f9a825;margin-bottom:16px;min-height:24px}
+
+/* ── Battle / Boss ── */
+.boss-side{flex:0 0 46%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.boss-name-tag{color:#fff;font-size:.85rem;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.5);letter-spacing:.3px}
+.boss-hp-wrap{width:150px;height:12px;background:rgba(255,255,255,.15);border-radius:20px;overflow:hidden;border:2px solid rgba(255,255,255,.25)}
+.boss-hp-bar{width:100%;height:100%;background:linear-gradient(90deg,#ef5350,#b71c1c);border-radius:20px;transition:width .4s ease}
+.boss-fig-wrap{animation:bfloat 3.2s ease-in-out infinite}
+.boss-fig-wrap svg{width:190px;height:190px}
+@keyframes bfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes bhit{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px) rotate(-4deg)}40%{transform:translateX(10px) rotate(4deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.boss-fig-wrap.b-hit{animation:bhit .4s ease forwards}
+@keyframes fadeFlash{0%{opacity:.35}100%{opacity:0}}
+.player-hp-row{display:flex;align-items:center;gap:8px;width:100%;max-width:460px;margin-bottom:6px}
+.php-label{font-size:.9rem}
+.php-num{color:#fff;font-size:.75rem;font-weight:700;min-width:28px;text-align:right}
+.player-hp-wrap{flex:1;height:12px;background:rgba(255,255,255,.15);border-radius:20px;overflow:hidden;border:2px solid rgba(255,255,255,.25)}
+.player-hp-bar{width:100%;height:100%;background:linear-gradient(90deg,#66bb6a,#2e7d32);border-radius:20px;transition:width .4s ease}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ PROFILE ═══════════════ -->
+<div id="profile-screen" class="screen bg-blue">
+  <button class="prof-back" id="prof-back-btn">← Back</button>
+  <div class="prof-avatar-wrap" id="prof-av-wrap"></div>
+  <div class="prof-username" id="prof-uname"></div>
+  <div class="prof-menu">
+    <div class="prof-menu-btn" onclick="renderAvatarScreen(false);show('avatar-screen')">
+      <span class="pm-icon">🎨</span>
+      <span class="pm-label">Edit Avatar</span>
+    </div>
+    <div class="prof-menu-btn" onclick="goStats()">
+      <span class="pm-icon">📊</span>
+      <span class="pm-label">My Stats</span>
+    </div>
+    <div class="prof-menu-btn" onclick="goLeaderboard()">
+      <span class="pm-icon">🏆</span>
+      <span class="pm-label">Leaderboard</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ STATS ═══════════════ -->
+<div id="stats-screen" class="screen bg-blue">
+  <button class="prof-back" onclick="show('profile-screen')">← Back</button>
+  <div class="stats-card">
+    <div class="stats-title">Your Stats</div>
+    <div class="xp-display">
+      <div class="xp-number" id="stats-xp">0</div>
+      <div class="xp-label">Total XP</div>
+      <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar" style="width:0%"></div></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-chip"><div class="sc-val" id="stats-done">0</div><div class="sc-lbl">Levels Done</div></div>
+      <div class="stat-chip"><div class="sc-val" id="stats-quiz">0</div><div class="sc-lbl">Quizzes</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ LEADERBOARD ═══════════════ -->
+<div id="leaderboard-screen" class="screen bg-blue">
+  <button class="prof-back" onclick="show('profile-screen')">← Back</button>
+  <div class="lb-title">🏆 Leaderboard</div>
+  <div class="lb-subtitle">Top players ranked by XP</div>
+  <div class="lb-list" id="lb-list"></div>
+</div>
+
+<!-- ═══════════════ GRADE SELECT ═══════════════ -->
+<div id="grade-screen" class="screen bg-blue">
+  <div class="grade-title">Pick Your Grade</div>
+  <div class="grade-subtitle">Choose a level and start spelling!</div>
+  <div class="grade-grid" id="grade-grid"></div>
+</div>
+
+<!-- ═══════════════ TRACK ═══════════════ -->
+<div id="track-screen" class="screen bg-blue">
+  <div class="track-header">
+    <button class="grade-back-btn" onclick="goGradeSelect()">‹ Grades</button>
+    <div class="set-label" id="set-label">Set 1</div>
+    <div class="top-nav" id="track-nav"></div>
+  </div>
+  <div class="track-container" id="track-container">
+    <svg class="track-svg" id="track-svg" viewBox="0 0 1000 600" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="track-footer">
+    <button class="track-nav-btn" id="page-back-btn" onclick="shiftPage(-1)">← Go Back</button>
+    <span class="page-pip" id="page-pip">Page 1 / 6</span>
+    <button class="track-nav-btn" id="page-fwd-btn" onclick="shiftPage(1)">Go Forward →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ GAME ═══════════════ -->
+<div id="game-screen" class="screen bg-blue">
+  <div class="top-nav" id="game-nav"></div>
+  <div class="game-layout">
+    <div class="boss-side" id="boss-side">
+      <div class="boss-name-tag" id="boss-name-tag">Tiny Goblin</div>
+      <div class="boss-hp-wrap">
+        <div class="boss-hp-bar" id="boss-hp-bar"></div>
+      </div>
+      <div class="boss-fig-wrap" id="boss-fig-wrap">
+        <!-- boss SVG injected by JS -->
+      </div>
+      <div class="speech-bubble" id="speech-bubble">Listen carefully!</div>
+    </div>
+    <div class="spell-side">
+      <div class="player-hp-row">
+        <span class="php-label">❤️</span>
+        <div class="player-hp-wrap"><div class="player-hp-bar" id="player-hp-bar"></div></div>
+        <span class="php-num" id="player-hp-num">100</span>
+      </div>
+      <div class="level-label"><strong id="game-level-title">Level 1</strong><br><span id="word-counter">Word 1 of 5</span></div>
+      <div class="score-dots" id="score-dots"></div>
+      <div class="spell-box">
+        <div class="input-row">
+          <input id="spell-input" type="text" placeholder="Spell the word here…"
+            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+          <button class="enter-btn" id="enter-btn" title="Submit (Enter)">↵</button>
+        </div>
+        <div class="hear-row">
+          <button class="mic-btn-wide" id="mic-btn">🎤 Hear Again</button>
+          <button class="slow-btn" id="slow-btn">🐢 Slowly</button>
+        </div>
+        <div class="fb-msg" id="fb-msg"></div>
+        <button class="next-btn" id="next-word-btn">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MINI-GAME ═══════════════ -->
+<div id="minigame-screen" class="screen bg-blue">
+  <div class="top-nav" id="mg-nav"></div>
+  <div class="mg-card">
+    <div class="mg-title">🎲 Scramble!</div>
+    <div class="mg-sub" id="mg-sub">Tap the letters in the right order</div>
+    <div class="mg-ctr" id="mg-ctr">Word 1 of 4</div>
+    <div style="display:flex;justify-content:center;margin-bottom:8px">
+      <button class="mic-btn" id="mg-mic" title="Hear the word">🎤</button>
+    </div>
+    <div class="answer-row" id="answer-row"></div>
+    <div class="scramble-area" id="scramble-area"></div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="clear-btn" id="mg-clear-btn">Clear</button>
+    </div>
+    <div class="mg-fb" id="mg-fb"></div>
+    <button class="mg-next" id="mg-next-btn">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<div id="quiz-screen" class="screen bg-blue">
+  <div class="top-nav" id="quiz-nav"></div>
+  <div class="quiz-card">
+    <div class="quiz-title">⭐ Quiz Time!</div>
+    <div class="quiz-ctr" id="quiz-ctr">Question 1 of 5</div>
+    <div style="display:flex;justify-content:center;margin-bottom:14px">
+      <button class="mic-btn" id="quiz-mic" title="Hear the word">🎤</button>
+    </div>
+    <p style="font-size:.88rem;color:#777;margin-bottom:12px">Which spelling is correct?</p>
+    <div class="quiz-choices" id="quiz-choices"></div>
+    <div class="quiz-fb" id="quiz-fb"></div>
+    <button class="quiz-next" id="quiz-next-btn">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ RESULT ═══════════════ -->
+<div id="result-screen" class="screen bg-blue">
+  <div class="res-card">
+    <div class="res-stars" id="res-stars"></div>
+    <div class="res-title" id="res-title">Level Complete!</div>
+    <div class="res-score" id="res-score"></div>
+    <div class="res-pct" id="res-pct"></div>
+    <div class="res-msg" id="res-msg"></div>
+    <div class="res-gold" id="res-gold"></div>
+    <div class="res-btns">
+      <button class="res-primary" id="res-continue-btn">Continue →</button>
+      <button class="res-secondary" id="res-retry-btn">Try Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ AVATAR ═══════════════ -->
+<div id="avatar-screen" class="screen bg-pink">
+  <div class="gold-counter" id="gold-counter">🪙 100</div>
+  <div class="av-page-title">✨ Create Your Avatar</div>
+  <div class="av-layout">
+    <div class="av-preview-panel">
+      <div class="av-preview-label">Your Avatar</div>
+      <div class="av-preview-fig" id="av-preview-fig"></div>
+      <button class="save-av-btn" id="save-av-btn" onclick="saveAvatar()">Let's Play! →</button>
+    </div>
+    <div class="av-opts-panel">
+      <div class="av-sec-title">🎨 Skin Tone</div>
+      <div class="skin-row" id="skin-row"></div>
+      <div class="av-sec-title">👤 Face &amp; Hair</div>
+      <div class="opt-grid" id="face-grid"></div>
+      <div class="av-sec-title">👕 Top</div>
+      <div class="opt-grid" id="top-grid"></div>
+      <div class="av-sec-title">👖 Bottom</div>
+      <div class="opt-grid" id="bottom-grid"></div>
+      <div class="av-sec-title">⚔️ Weapon</div>
+      <div class="opt-grid" id="weapon-grid"></div>
+    </div>
+  </div>
+  <div class="username-wrap">
+    <label class="username-label">Your Name</label>
+    <input class="username-input" id="username-input" type="text" maxlength="16" placeholder="Enter your name…"/>
+    <div class="username-status" id="username-status"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  WORD DATA — 6 sets × 25 words
+// ══════════════════════════════════════════════════════
+const SETS = [
+  {title:'Set 1 · Kindergarten',words:['cat','dog','big','red','run','fun','hat','sun','sit','hop','bed','cup','map','top','bug','hug','pin','wet','pen','hen','mud','fog','log','bin','tip']},
+  {title:'Set 2 · 1st Grade',   words:['cake','bake','fish','wish','ship','chip','flat','frog','drip','grin','swim','clap','flag','step','stop','play','rain','name','time','came','have','like','here','make','home']},
+  {title:'Set 3 · 2nd Grade',   words:['about','again','black','bring','catch','clean','could','drink','eight','every','found','grass','green','happy','house','light','money','never','place','round','small','sound','spell','those','under']},
+  {title:'Set 4 · 3rd Grade',   words:['afraid','bottle','candle','castle','change','circle','danger','during','finger','garden','gentle','handle','happen','hungry','jungle','letter','middle','muscle','people','pretty','reason','simple','system','ticket','travel']},
+  {title:'Set 5 · 4th Grade',   words:['another','because','between','brother','careful','chicken','country','decided','excited','forward','hundred','kitchen','measure','morning','nothing','outside','patient','percent','picture','problem','quarter','receive','several','weather','without']},
+  {title:'Set 6 · 5th Grade',   words:['adventure','beautiful','beginning','business','celebrate','chocolate','committee','different','discovery','education','excellent','favorite','forgotten','grateful','happiness','important','invention','knowledge','language','necessary','occasion','opposite','particular','privilege','remember']},
+  {title:'Set 7 · 6th Grade',   words:['absence','accomplish','acknowledge','adequate','aggressive','apparent','appreciate','approximate','argument','astonish','atmosphere','available','benefited','catastrophe','convenience','criticize','curiosity','emphasize','environment','exaggerate','fascinate','guarantee','illustrate','independent','mischievous']},
+  {title:'Set 8 · 7th Grade',   words:['abolish','abundance','acquaintance','ambiguous','anonymous','bureaucracy','camouflage','conscientious','contemplate','controversial','detrimental','dilemma','distinguish','elaborate','exquisite','fluctuate','formidable','humiliate','legitimate','magnificent','melancholy','meticulous','phenomenon','sophisticated','tremendous']},
+  {title:'Set 9 · 8th Grade',   words:['acquiesce','ambivalent','anachronism','bewildering','clandestine','condescend','connoisseur','contemplation','corroborate','eloquence','enigmatic','exacerbate','inadvertent','incandescent','inevitable','infallible','magnanimous','nonchalant','ostentatious','perseverance','pretentious','reverberate','scrutinize','ubiquitous','venerable']},
+  {title:'Set 10 · 9th Grade',  words:['abhorrent','aberration','acrimonious','admonish','affectation','amiable','bellicose','benevolent','capricious','circumspect','coalesce','cogent','compunction','conflagration','consternation','dearth','debilitate','decorum','deference','deprecate','despondent','didactic','diffident','dilettante','discern']},
+  {title:'Set 11 · 10th Grade', words:['abstemious','acumen','alacrity','amalgamate','ameliorate','anachronistic','antithetical','approbation','auspicious','belligerent','bombastic','callous','capitulate','categorical','caustic','cerebral','churlish','circumlocution','clandestinely','clemency','coerce','complacent','condone','contentious','contrite']},
+  {title:'Set 12 · 11th Grade', words:['aberrant','abstruse','accretion','alleviate','anachronism','antediluvian','apocryphal','apotheosis','arcane','assiduous','attrition','audacious','avaricious','axiomatic','bifurcate','blandishment','boorish','cacophony','capitulate','chicanery','circumscribe','clairvoyant','clemency','cloister','cognizant']},
+  {title:'Set 13 · 12th Grade', words:['abeyance','abnegation','absolution','acerbic','acquiescence','adumbrate','aggrandize','alacrity','ambiguity','ameliorate','anachronism','anathema','antithesis','aphorism','aplomb','apposite','approbation','arcane','artifice','assiduous','atrophy','auspicious','axiom','bellicose','beneficent']},
+];
+
+const BOSSES=[
+  {color:'#66bb6a',stages:['Tiny Goblin','Baby Goblin','Kid Goblin','Young Goblin','Goblin','Giant Goblin']},
+  {color:'#26a69a',stages:['Tiny Slime','Baby Slime','Slimeling','Spell Slime','Big Slime','Mega Slime']},
+  {color:'#8e24aa',stages:['Little Witch','Young Witch','Letter Witch','Dark Witch','Grand Witch','Witch Queen']},
+  {color:'#e53935',stages:['Baby Dragon','Word Drake','Word Wyvern','Word Dragon','Elder Dragon','Dragon Lord']},
+  {color:'#607d8b',stages:['Squire','Page Knight','Junior Knight','Grammar Knight','Battle Knight','Dark Knight']},
+  {color:'#6a1b9a',stages:['Bat','Young Vampire','Word Ghoul','Vocab Vampire','Grand Vampire','Vampire Lord']},
+  {color:'#bf360c',stages:['Imp','Fire Imp','Dict. Imp','Dict. Demon','Arch Demon','Demon King']},
+  {color:'#1a237e',stages:['Apprentice','Novice Mage','Word Mage','Scroll Sorcerer','Arch Mage','Spell Master']},
+  {color:'#4a148c',stages:['Word Brute','Word Ogre','Word Giant','Word Colossus','Word Titan','Titan King']},
+];
+
+const WEAPONS=[
+  {label:'Pencil',     dmg:20, price:0},
+  {label:'Ruler',      dmg:25, price:0},
+  {label:'Magic Wand', dmg:32, price:50},
+  {label:'Sword',      dmg:38, price:80},
+  {label:'Spell Book', dmg:44, price:120},
+  {label:'Battle Staff',dmg:50,price:160},
+  {label:'Dragon Bow', dmg:56, price:210},
+  {label:'Laser Beam', dmg:65, price:275},
+];
+
+// 30 levels per set, 6 pages × 5; pattern repeats every 5: spell,spell,minigame,spell,quiz
+function levelType(pos){return pos%5===2?'minigame':pos%5===4?'quiz':'spell'}
+function globalL(si,pos){return si*30+pos+1}
+function setOf(gl){return Math.floor((gl-1)/30)}
+function posOf(gl){return (gl-1)%30}
+// Seeded word picker — later levels access harder (longer) words
+function seededShuffle(arr,seed){
+  const a=[...arr];let s=(seed*1664525+1013904223)>>>0;
+  for(let i=a.length-1;i>0;i--){s=(s*1664525+1013904223)>>>0;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function wordsFor(si,pos){
+  const w=SETS[si].words;
+  if(pos%5===4)return w; // quiz: draw from full pool
+  // sort by length so shorter/easier words come first
+  const sorted=[...w].sort((a,b)=>a.length-b.length);
+  // how far into the difficulty range this level reaches (0→0.5, 29→1.0)
+  const reach=0.5+0.5*(pos/29);
+  const pool=sorted.slice(0,Math.max(6,Math.round(sorted.length*reach)));
+  return seededShuffle(pool,si*100+pos);
+}
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+function getDefaultS(){
+  return {
+    av:{face:0,top:0,btm:0,skin:2,weapon:0},
+    username:'',xp:0,gold:0,
+    unlockedFaces:[0,1],unlockedTops:[0,1],unlockedBtms:[0,1],unlockedWeapons:[0,1],
+    highest:1,done:[],isFirst:true,viewSet:0,viewPage:0
+  };
+}
+let S=getDefaultS();
+function saveKey(name){return 'sq4_'+(name||S.username).toLowerCase().trim();}
+function loadS(){} // no-op on startup — loaded by username in saveAvatar()
+function saveS(){try{if(S.username)localStorage.setItem(saveKey(),JSON.stringify(S))}catch(e){}}
+
+// ══════════════════════════════════════════════════════
+//  AVATAR DATA
+// ══════════════════════════════════════════════════════
+const SKINS=['#fddbb4','#f5c5a3','#d4a47c','#b07c52','#7d4c2a'];
+const SKIN_NAMES=['Light','Fair','Medium','Tan','Deep'];
+
+// 10 face styles
+const FACES=[
+  {label:'Braids',    h:'#6b3a2a',s:'braids'},
+  {label:'Red Short', h:'#c0392b',s:'short'},
+  {label:'Brown Messy',h:'#5d4037',s:'messy'},
+  {label:'Ponytails', h:'#1a1a1a',s:'ponytails'},
+  {label:'Curly',     h:'#7b5c2e',s:'curly'},
+  {label:'Blonde',    h:'#f5d16b',s:'long'},
+  {label:'Black Neat',h:'#111111',s:'neat'},
+  {label:'Auburn Wavy',h:'#8b4513',s:'wavy'},
+  {label:'Afro',      h:'#2b1d0e',s:'afro'},
+  {label:'Bob Cut',   h:'#c8a87a',s:'bob'},
+];
+
+// 12 tops
+const TOPS=[
+  {label:'Teal Sweater', c:'#26c6da',s:'sweater'},
+  {label:'Blue Hoodie',  c:'#1565c0',s:'hoodie'},
+  {label:'Dark Top',     c:'#424242',s:'crop'},
+  {label:'Lavender',     c:'#b39ddb',s:'cardigan'},
+  {label:'Yellow Crop',  c:'#fdd835',s:'crop'},
+  {label:'Red Tee',      c:'#ef5350',s:'tee'},
+  {label:'Green Jersey', c:'#43a047',s:'jersey'},
+  {label:'Purple Blouse',c:'#ab47bc',s:'blouse'},
+  {label:'Pink Top',     c:'#ec407a',s:'tee'},
+  {label:'Black Zip',    c:'#212121',s:'hoodie'},
+  {label:'Orange Tee',   c:'#ff7043',s:'tee'},
+  {label:'Mint Sweater', c:'#80cbc4',s:'sweater'},
+];
+
+// 12 bottoms
+const BTMS=[
+  {label:'Gray Shorts',  c:'#90a4ae',s:'shorts'},
+  {label:'Blue Jeans',   c:'#1976d2',s:'jeans'},
+  {label:'Sport Shorts', c:'#1e88e5',s:'bshorts'},
+  {label:'Light Jeans',  c:'#64b5f6',s:'jeans'},
+  {label:'White Shorts', c:'#eceff1',s:'shorts',bd:'#ccc'},
+  {label:'Black Leggings',c:'#212121',s:'leggings'},
+  {label:'Red Sweats',   c:'#ef5350',s:'sweats'},
+  {label:'Plaid Skirt',  c:'#f06292',s:'skirt'},
+  {label:'Olive Cargo',  c:'#827717',s:'cargo'},
+  {label:'Denim Skirt',  c:'#42a5f5',s:'skirt'},
+  {label:'Purple Shorts',c:'#ab47bc',s:'shorts'},
+  {label:'Beige Chinos', c:'#c8a87a',s:'jeans'},
+];
+
+// ── Boss SVG ──
+function bossSVG(si){
+  const c=BOSSES[si].color;
+  if(si===0){// Tiny Goblin
+    return `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="55" cy="68" rx="32" ry="34" fill="#66bb6a" stroke="#388e3c" stroke-width="2"/>
+      <path d="M 35 48 L 26 32 L 38 44" fill="#66bb6a" stroke="#388e3c" stroke-width="1.5"/>
+      <path d="M 75 48 L 84 32 L 72 44" fill="#66bb6a" stroke="#388e3c" stroke-width="1.5"/>
+      <path d="M 44 44 L 40 30 L 50 42" fill="#81c784" stroke="#388e3c" stroke-width="1.5"/>
+      <path d="M 66 44 L 70 30 L 60 42" fill="#81c784" stroke="#388e3c" stroke-width="1.5"/>
+      <ellipse cx="43" cy="65" rx="9" ry="10" fill="#fff200"/>
+      <ellipse cx="67" cy="65" rx="9" ry="10" fill="#fff200"/>
+      <circle cx="43" cy="66" r="5" fill="#111"/>
+      <circle cx="67" cy="66" r="5" fill="#111"/>
+      <circle cx="45" cy="63" r="2" fill="#fff" opacity=".7"/>
+      <circle cx="69" cy="63" r="2" fill="#fff" opacity=".7"/>
+      <ellipse cx="55" cy="76" rx="4" ry="2.5" fill="#388e3c" opacity=".4"/>
+      <path d="M 42 84 L 46 80 L 50 85 L 55 78 L 60 85 L 64 80 L 68 84" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 36 58 Q 30 55 32 62" fill="none" stroke="#388e3c" stroke-width="2"/>
+      <path d="M 74 58 Q 80 55 78 62" fill="none" stroke="#388e3c" stroke-width="2"/>
+      <ellipse cx="40" cy="75" rx="6" ry="4" fill="#a5d6a7" opacity=".45"/>
+      <ellipse cx="70" cy="75" rx="6" ry="4" fill="#a5d6a7" opacity=".45"/>
+    </svg>`;
+  }
+  if(si===1){// Spell Slime
+    return `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 20 80 Q 15 65 18 52 Q 22 30 55 28 Q 88 30 92 52 Q 95 65 90 80 Q 82 100 70 106 Q 55 112 40 106 Q 28 100 20 80 Z" fill="#26a69a" stroke="#00796b" stroke-width="2"/>
+      <path d="M 30 106 Q 28 115 33 112 Q 38 110 35 106" fill="#26a69a"/>
+      <path d="M 55 110 Q 53 120 58 117 Q 63 114 60 110" fill="#26a69a"/>
+      <path d="M 75 106 Q 73 116 78 113 Q 83 110 80 106" fill="#26a69a"/>
+      <ellipse cx="43" cy="63" rx="11" ry="12" fill="#fff"/>
+      <ellipse cx="67" cy="63" rx="11" ry="12" fill="#fff"/>
+      <circle cx="44" cy="64" r="7" fill="#111"/>
+      <circle cx="68" cy="64" r="7" fill="#111"/>
+      <circle cx="46" cy="61" r="3" fill="#fff" opacity=".7"/>
+      <circle cx="70" cy="61" r="3" fill="#fff" opacity=".7"/>
+      <path d="M 43 80 Q 55 87 67 80" fill="none" stroke="#00796b" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="55" cy="45" rx="20" ry="6" fill="#80cbc4" opacity=".4"/>
+      <path d="M 45 30 Q 42 20 47 18 Q 52 16 50 26" fill="#4db6ac" stroke="#00796b" stroke-width="1"/>
+      <path d="M 62 29 Q 60 18 65 17 Q 70 16 67 27" fill="#4db6ac" stroke="#00796b" stroke-width="1"/>
+    </svg>`;
+  }
+  if(si===2){// Letter Witch
+    return `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 55 8 L 44 50 L 66 50 Z" fill="#6a1b9a" stroke="#4a148c" stroke-width="1.5"/>
+      <ellipse cx="55" cy="50" rx="18" ry="5" fill="#4a148c"/>
+      <text x="58" y="25" font-size="7" fill="#ffd54f" opacity=".9">★</text>
+      <text x="50" y="38" font-size="6" fill="#ffd54f" opacity=".7">✦</text>
+      <ellipse cx="55" cy="70" rx="26" ry="27" fill="#f5d5c0"/>
+      <ellipse cx="55" cy="70" rx="20" ry="22" fill="#fce4d6"/>
+      <ellipse cx="44" cy="67" rx="8" ry="9" fill="#fff"/>
+      <ellipse cx="66" cy="67" rx="8" ry="9" fill="#fff"/>
+      <circle cx="44" cy="68" r="5.5" fill="#3d2b1f"/>
+      <circle cx="66" cy="68" r="5.5" fill="#3d2b1f"/>
+      <circle cx="46" cy="65" r="2" fill="#fff" opacity=".8"/>
+      <circle cx="68" cy="65" r="2" fill="#fff" opacity=".8"/>
+      <path d="M 44 82 Q 55 89 66 82" fill="none" stroke="#c2185b" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 30 58 L 22 70 L 36 68 Z" fill="#7b1fa2" opacity=".8"/>
+      <path d="M 80 58 L 88 70 L 74 68 Z" fill="#7b1fa2" opacity=".8"/>
+      <path d="M 30 90 L 14 108 L 96 108 L 80 90 Z" fill="#6a1b9a" opacity=".75"/>
+      <ellipse cx="34" cy="68" rx="5" ry="3" fill="#f48fb1" opacity=".5"/>
+      <ellipse cx="76" cy="68" rx="5" ry="3" fill="#f48fb1" opacity=".5"/>
+    </svg>`;
+  }
+  if(si===3){// Word Dragon
+    return `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 40 22 L 30 8 L 42 18" fill="#c62828" stroke="#b71c1c" stroke-width="1.5"/>
+      <path d="M 70 22 L 80 8 L 68 18" fill="#c62828" stroke="#b71c1c" stroke-width="1.5"/>
+      <ellipse cx="55" cy="62" rx="34" ry="36" fill="#e53935" stroke="#c62828" stroke-width="2"/>
+      <path d="M 21 72 Q 10 60 14 50 Q 20 55 22 65 Z" fill="#e57373"/>
+      <path d="M 89 72 Q 100 60 96 50 Q 90 55 88 65 Z" fill="#e57373"/>
+      <circle cx="55" cy="55" r="8" fill="#880e4f" opacity=".2"/>
+      <circle cx="55" cy="68" r="6" fill="#880e4f" opacity=".15"/>
+      <ellipse cx="42" cy="57" rx="10" ry="12" fill="#fff3e0"/>
+      <ellipse cx="68" cy="57" rx="10" ry="12" fill="#fff3e0"/>
+      <ellipse cx="42" cy="58" rx="7" ry="9" fill="#212121"/>
+      <ellipse cx="68" cy="58" rx="7" ry="9" fill="#212121"/>
+      <rect x="39" y="50" width="6" height="14" rx="3" fill="#b71c1c"/>
+      <rect x="65" y="50" width="6" height="14" rx="3" fill="#b71c1c"/>
+      <circle cx="44" cy="54" r="2.5" fill="#fff" opacity=".7"/>
+      <circle cx="70" cy="54" r="2.5" fill="#fff" opacity=".7"/>
+      <path d="M 42 78 L 45 74 L 50 80 L 55 72 L 60 80 L 65 74 L 68 78" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 20 82 Q 8 78 6 88 Q 10 96 20 90" fill="#ff6f00" opacity=".9"/>
+      <path d="M 20 82 Q 12 85 10 92" fill="none" stroke="#ffd54f" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(si===4){// Grammar Knight
+    return `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+      <rect x="35" y="96" width="40" height="16" rx="4" fill="#546e7a"/>
+      <rect x="30" y="80" width="50" height="22" rx="6" fill="#607d8b" stroke="#455a64" stroke-width="2"/>
+      <rect x="28" y="76" width="54" height="12" rx="4" fill="#455a64"/>
+      <ellipse cx="55" cy="62" rx="30" ry="32" fill="#78909c" stroke="#546e7a" stroke-width="2.5"/>
+      <rect x="38" y="52" width="34" height="20" rx="4" fill="#37474f"/>
+      <circle cx="55" cy="62" r="7" fill="#29b6f6" opacity=".5"/>
+      <circle cx="55" cy="62" r="4" fill="#81d4fa"/>
+      <path d="M 55 30 L 50 42 L 60 42 Z" fill="#ef5350" stroke="#b71c1c" stroke-width="1.5"/>
+      <rect x="52" y="28" width="6" height="14" rx="2" fill="#ef5350"/>
+      <ellipse cx="28" cy="66" rx="12" ry="18" fill="#607d8b" stroke="#455a64" stroke-width="2"/>
+      <ellipse cx="82" cy="66" rx="12" ry="18" fill="#607d8b" stroke="#455a64" stroke-width="2"/>
+      <rect x="20" y="60" width="16" height="4" rx="2" fill="#455a64"/>
+      <rect x="74" y="60" width="16" height="4" rx="2" fill="#455a64"/>
+      <rect x="20" y="70" width="16" height="4" rx="2" fill="#455a64"/>
+      <rect x="74" y="70" width="16" height="4" rx="2" fill="#455a64"/>
+    </svg>`;
+  }
+  if(si===5){// Vocab Vampire
+    return `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 10 60 L 30 45 L 55 110 L 80 45 L 100 60 L 85 110 L 55 108 L 25 110 Z" fill="#1a237e" opacity=".9"/>
+      <ellipse cx="55" cy="60" rx="28" ry="30" fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1.5"/>
+      <path d="M 40 40 L 37 28 L 46 36" fill="#1a1a1a"/>
+      <path d="M 70 40 L 73 28 L 64 36" fill="#1a1a1a"/>
+      <path d="M 38 40 C 42 32 68 32 72 40 C 60 35 50 35 38 40 Z" fill="#111"/>
+      <ellipse cx="44" cy="58" rx="9" ry="10" fill="#fff"/>
+      <ellipse cx="66" cy="58" rx="9" ry="10" fill="#fff"/>
+      <circle cx="44" cy="59" r="6" fill="#ef5350"/>
+      <circle cx="66" cy="59" r="6" fill="#ef5350"/>
+      <circle cx="42" cy="56" r="2.5" fill="#fff" opacity=".7"/>
+      <circle cx="64" cy="56" r="2.5" fill="#fff" opacity=".7"/>
+      <path d="M 46 74 L 50 70 L 55 76 L 60 70 L 64 74" fill="none" stroke="#bbb" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 48 76 L 48 83" stroke="#ccc" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 62 76 L 62 83" stroke="#ccc" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="35" cy="66" rx="6" ry="4" fill="#ef9a9a" opacity=".35"/>
+      <ellipse cx="75" cy="66" rx="6" ry="4" fill="#ef9a9a" opacity=".35"/>
+    </svg>`;
+  }
+  if(si===6){// Dict. Demon
+    return `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 30 52 Q 18 38 20 25 Q 28 28 35 44" fill="#bf360c"/>
+      <path d="M 80 52 Q 92 38 90 25 Q 82 28 75 44" fill="#bf360c"/>
+      <ellipse cx="55" cy="70" rx="34" ry="36" fill="#ff7043" stroke="#e64a19" stroke-width="2"/>
+      <path d="M 35 50 Q 26 40 28 30 Q 36 34 38 48" fill="#ff7043" stroke="#e64a19" stroke-width="1"/>
+      <path d="M 75 50 Q 84 40 82 30 Q 74 34 72 48" fill="#ff7043" stroke="#e64a19" stroke-width="1"/>
+      <ellipse cx="55" cy="58" rx="8" ry="5" fill="#bf360c" opacity=".2"/>
+      <ellipse cx="43" cy="67" rx="10" ry="11" fill="#fff9c4"/>
+      <ellipse cx="67" cy="67" rx="10" ry="11" fill="#fff9c4"/>
+      <ellipse cx="43" cy="68" rx="7" ry="8" fill="#f57f17"/>
+      <ellipse cx="67" cy="68" rx="7" ry="8" fill="#f57f17"/>
+      <circle cx="45" cy="65" r="2.5" fill="#fff" opacity=".8"/>
+      <circle cx="69" cy="65" r="2.5" fill="#fff" opacity=".8"/>
+      <path d="M 36 60 Q 30 56 32 62 Q 34 58 36 60" fill="none" stroke="#bf360c" stroke-width="2"/>
+      <path d="M 74 60 Q 80 56 78 62 Q 76 58 74 60" fill="none" stroke="#bf360c" stroke-width="2"/>
+      <path d="M 43 82 Q 55 90 67 82" fill="none" stroke="#bf360c" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 37 64 Q 33 60 37 57" fill="none" stroke="#e64a19" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 73 64 Q 77 60 73 57" fill="none" stroke="#e64a19" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(si===7){// Scroll Sorcerer
+    return `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 20 50 L 55 10 L 90 50 L 85 110 L 25 110 Z" fill="#1a237e" opacity=".95"/>
+      <ellipse cx="55" cy="54" rx="24" ry="26" fill="#283593"/>
+      <path d="M 20 50 L 55 10 L 90 50 L 85 55 L 55 18 L 25 55 Z" fill="#3949ab"/>
+      <ellipse cx="44" cy="52" rx="8" ry="9" fill="#7c4dff" opacity=".9"/>
+      <ellipse cx="66" cy="52" rx="8" ry="9" fill="#7c4dff" opacity=".9"/>
+      <circle cx="44" cy="53" r="5" fill="#ce93d8"/>
+      <circle cx="66" cy="53" r="5" fill="#ce93d8"/>
+      <circle cx="46" cy="50" r="2" fill="#fff" opacity=".7"/>
+      <circle cx="68" cy="50" r="2" fill="#fff" opacity=".7"/>
+      <path d="M 43 65 Q 55 72 67 65" fill="none" stroke="#9575cd" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="28" cy="82" rx="10" ry="10" fill="#7c4dff" opacity=".6"/>
+      <circle cx="28" cy="82" r="6" fill="#e040fb" opacity=".9"/>
+      <circle cx="28" cy="82" r="3" fill="#fff" opacity=".8"/>
+      <text x="18" y="70" font-size="8" fill="#ffd54f" opacity=".8">✦</text>
+      <text x="80" y="65" font-size="7" fill="#ffd54f" opacity=".7">★</text>
+      <text x="72" y="80" font-size="6" fill="#e040fb" opacity=".8">✦</text>
+    </svg>`;
+  }
+  if(si===8){// Word Titan
+    return `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="55" cy="66" rx="40" ry="42" fill="#6a1b9a" stroke="#4a148c" stroke-width="2.5"/>
+      <ellipse cx="18" cy="70" rx="14" ry="20" fill="#7b1fa2" stroke="#4a148c" stroke-width="1.5"/>
+      <ellipse cx="92" cy="70" rx="14" ry="20" fill="#7b1fa2" stroke="#4a148c" stroke-width="1.5"/>
+      <rect x="38" y="26" width="34" height="12" rx="4" fill="#ffd54f" stroke="#f9a825" stroke-width="1.5"/>
+      <path d="M 35 28 L 30 20 L 36 26 Z" fill="#ffd54f"/>
+      <path d="M 75 28 L 80 20 L 74 26 Z" fill="#ffd54f"/>
+      <path d="M 44 26 L 42 18 L 48 24 Z" fill="#ffd54f"/>
+      <path d="M 66 26 L 68 18 L 62 24 Z" fill="#ffd54f"/>
+      <path d="M 55 26 L 55 16 L 58 24 Z" fill="#ffd54f"/>
+      <ellipse cx="42" cy="62" rx="11" ry="12" fill="#ce93d8"/>
+      <ellipse cx="68" cy="62" rx="11" ry="12" fill="#ce93d8"/>
+      <ellipse cx="42" cy="63" rx="8" ry="9" fill="#4a148c"/>
+      <ellipse cx="68" cy="63" rx="8" ry="9" fill="#4a148c"/>
+      <circle cx="44" cy="59" r="4" fill="#e040fb"/>
+      <circle cx="70" cy="59" r="4" fill="#e040fb"/>
+      <circle cx="45" cy="57" r="2" fill="#fff" opacity=".9"/>
+      <circle cx="71" cy="57" r="2" fill="#fff" opacity=".9"/>
+      <ellipse cx="55" cy="77" rx="7" ry="5" fill="#7c4dff" opacity=".5"/>
+      <path d="M 40 82 L 43 78 L 48 84 L 55 76 L 62 84 L 67 78 L 70 82" fill="none" stroke="#ffd54f" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="55" cy="50" rx="10" ry="4" fill="#9c27b0" opacity=".4"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg"><ellipse cx="55" cy="60" rx="40" ry="44" fill="${c}"/></svg>`;
+}
+
+// ── Weapon SVG ──
+function weaponSVG(wi){
+  if(wi===0){// Pencil
+    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <g transform="rotate(-45 32 32)">
+        <rect x="22" y="8" width="20" height="40" rx="2" fill="#fdd835"/>
+        <rect x="22" y="44" width="20" height="8" rx="2" fill="#ffb74d"/>
+        <rect x="22" y="48" width="20" height="6" rx="2" fill="#f8bbd0"/>
+        <polygon points="22,56 42,56 32,64" fill="#ffe0b2"/>
+        <polygon points="27,60 37,60 32,64" fill="#ff8f00"/>
+        <rect x="22" y="8" width="6" height="40" rx="1" fill="rgba(255,255,255,.25)"/>
+      </g>
+    </svg>`;
+  }
+  if(wi===1){// Ruler
+    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="20" width="52" height="24" rx="3" fill="#1565c0"/>
+      <rect x="6" y="20" width="52" height="7" rx="3" fill="#1976d2"/>
+      <line x1="14" y1="27" x2="14" y2="44" stroke="#90caf9" stroke-width="1.5"/>
+      <line x1="22" y1="27" x2="22" y2="38" stroke="#90caf9" stroke-width="1.2"/>
+      <line x1="30" y1="27" x2="30" y2="44" stroke="#90caf9" stroke-width="1.5"/>
+      <line x1="38" y1="27" x2="38" y2="38" stroke="#90caf9" stroke-width="1.2"/>
+      <line x1="46" y1="27" x2="46" y2="44" stroke="#90caf9" stroke-width="1.5"/>
+      <line x1="54" y1="27" x2="54" y2="38" stroke="#90caf9" stroke-width="1.2"/>
+    </svg>`;
+  }
+  if(wi===2){// Magic Wand
+    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <line x1="14" y1="54" x2="46" y2="18" stroke="#7e57c2" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="46" cy="18" r="9" fill="#ffd54f"/>
+      <circle cx="46" cy="18" r="6" fill="#fff9c4"/>
+      <circle cx="46" cy="18" r="3" fill="#fff"/>
+      <line x1="46" y1="6" x2="46" y2="10" stroke="#ffd54f" stroke-width="2" stroke-linecap="round"/>
+      <line x1="58" y1="18" x2="54" y2="18" stroke="#ffd54f" stroke-width="2" stroke-linecap="round"/>
+      <line x1="54" y1="10" x2="51" y2="13" stroke="#ffd54f" stroke-width="2" stroke-linecap="round"/>
+      <line x1="38" y1="10" x2="41" y2="13" stroke="#ffd54f" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(wi===3){// Sword
+    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="30,4 34,4 36,48 28,48" fill="#90a4ae"/>
+      <polygon points="30,4 34,4 32,16" fill="#eceff1"/>
+      <rect x="20" y="46" width="24" height="5" rx="2" fill="#5d4037"/>
+      <rect x="28" y="50" width="8" height="14" rx="2" fill="#6d4c41"/>
+      <rect x="28" y="54" width="8" height="6" rx="1" fill="#4e342e"/>
+      <line x1="31" y1="50" x2="31" y2="64" stroke="#8d6e63" stroke-width="1.2"/>
+      <line x1="33" y1="50" x2="33" y2="64" stroke="#8d6e63" stroke-width="1.2"/>
+    </svg>`;
+  }
+  if(wi===4){// Spell Book
+    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="18" width="52" height="40" rx="4" fill="#7b1fa2"/>
+      <rect x="28" y="18" width="4" height="40" fill="#6a1b9a"/>
+      <rect x="8" y="20" width="20" height="36" rx="2" fill="#9c27b0" opacity=".7"/>
+      <rect x="36" y="20" width="20" height="36" rx="2" fill="#9c27b0" opacity=".7"/>
+      <path d="M 12 28 L 24 28 M 12 34 L 24 34 M 12 40 L 24 40" stroke="#e1bee7" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M 40 28 L 52 28 M 40 34 L 52 34 M 40 40 L 52 40" stroke="#e1bee7" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="32" y="14" text-anchor="middle" font-size="8" fill="#ffd54f">★</text>
+      <text x="24" y="10" text-anchor="middle" font-size="6" fill="#e040fb">✦</text>
+      <text x="40" y="11" text-anchor="middle" font-size="6" fill="#e040fb">✦</text>
+    </svg>`;
+  }
+  if(wi===5){// Battle Staff
+    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="29" y="16" width="6" height="48" rx="3" fill="#8d6e63"/>
+      <rect x="30" y="16" width="2" height="48" rx="1" fill="rgba(255,255,255,.2)"/>
+      <circle cx="32" cy="12" r="11" fill="#7c4dff" opacity=".9"/>
+      <circle cx="32" cy="12" r="8" fill="#b39ddb"/>
+      <circle cx="32" cy="12" r="5" fill="#e1bee7"/>
+      <circle cx="32" cy="12" r="2.5" fill="#fff"/>
+      <circle cx="29" cy="9" r="1.5" fill="#fff" opacity=".7"/>
+    </svg>`;
+  }
+  if(wi===6){// Dragon Bow
+    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 12 8 Q 26 32 12 56" fill="none" stroke="#e64a19" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 12 8 Q 22 32 12 56" fill="none" stroke="#ff7043" stroke-width="3" stroke-linecap="round"/>
+      <line x1="12" y1="8" x2="12" y2="56" stroke="#bf360c" stroke-width="2" stroke-linecap="round"/>
+      <line x1="14" y1="32" x2="52" y2="32" stroke="#8d6e63" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="52,32 44,28 44,36" fill="#ffd54f"/>
+      <line x1="14" y1="20" x2="12" y2="8" stroke="#bf360c" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="14" y1="44" x2="12" y2="56" stroke="#bf360c" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(wi===7){// Laser Beam
+    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="24" width="36" height="16" rx="5" fill="#00838f"/>
+      <rect x="8" y="24" width="36" height="6" rx="5" fill="#00acc1"/>
+      <rect x="40" y="28" width="16" height="8" rx="3" fill="#006064"/>
+      <rect x="20" y="34" width="16" height="10" rx="3" fill="#006064"/>
+      <rect x="22" y="28" width="8" height="4" rx="2" fill="#e0f7fa" opacity=".6"/>
+      <ellipse cx="56" cy="32" rx="4" ry="4" fill="#00e5ff"/>
+      <line x1="56" y1="32" x2="64" y2="32" stroke="#00e5ff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+      <circle cx="14" cy="32" r="4" fill="#b2ebf2" opacity=".5"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="12" width="40" height="40" rx="6" fill="#90a4ae"/></svg>`;
+}
+
+// ── SVG face builder ──
+// Layering: back hair → ears → head → face features → front hair/bangs
+function faceSVG(fi,skin){
+  const f=FACES[fi],h=f.h,hs=f.s;
+  const sd='rgba(0,0,0,.22)';           // shadow overlay
+  const hl='rgba(255,255,255,.32)';     // highlight
+  const hl2='rgba(255,255,255,.18)';    // soft highlight
+  let bk='',fr='';
+
+  // Head: ellipse cx=50 cy=57 rx=27 ry=29  →  top y≈28, hairline y≈38-42
+
+  if(hs==='braids'){
+    // Center-parted cap + two long braids with woven segments
+    bk=`
+<path d="M 23 56 C 20 37 27 17 50 14 C 73 17 80 37 77 56 C 67 43 50 40 33 43 Z" fill="${h}"/>
+<path d="M 18 50 L 30 50 C 31 56 31 63 28 67 C 31 71 31 78 28 83 C 31 87 31 94 27 98 L 20 98 C 24 94 24 87 21 83 C 24 78 24 71 21 67 C 24 63 24 56 18 50 Z" fill="${h}"/>
+<path d="M 82 50 L 70 50 C 69 56 69 63 72 67 C 69 71 69 78 72 83 C 69 87 69 94 73 98 L 80 98 C 76 94 76 87 79 83 C 76 78 76 71 79 67 C 76 63 76 56 82 50 Z" fill="${h}"/>
+<path d="M 18 58 Q 24 61 30 58" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M 18 66 Q 24 69 30 66" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M 18 74 Q 24 77 30 74" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M 18 82 Q 24 85 30 82" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M 18 90 Q 24 93 30 90" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M 82 58 Q 76 61 70 58" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M 82 66 Q 76 69 70 66" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M 82 74 Q 76 77 70 74" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M 82 82 Q 76 85 70 82" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M 82 90 Q 76 93 70 90" fill="none" stroke="${sd}" stroke-width="2.5" stroke-linecap="round"/>`;
+    fr=`
+<path d="M 25 43 C 27 27 37 21 50 21 C 63 21 73 27 75 43 C 67 30 60 26 50 26 C 40 26 33 30 25 43 Z" fill="${h}"/>
+<path d="M 38 22 C 43 19 57 19 62 22" stroke="${hl}" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M 33 27 C 31 33 30 39 31 43" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 67 27 C 69 33 70 39 69 43" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="50" y1="21" x2="50" y2="43" stroke="${skin}" stroke-width="1.5" opacity=".5"/>`;
+  }
+  else if(hs==='short'){
+    // Tight textured pixie cap with strand lines
+    bk=`
+<path d="M 23 53 C 20 37 27 17 50 14 C 73 17 80 37 77 53 C 67 42 50 39 33 42 Z" fill="${h}"/>
+<path d="M 22 50 C 20 54 20 58 23 53" fill="${h}"/>
+<path d="M 78 50 C 80 54 80 58 77 53" fill="${h}"/>`;
+    fr=`
+<path d="M 24 42 C 26 27 37 21 50 21 C 63 21 74 27 76 42 C 67 30 60 26 50 26 C 40 26 33 30 24 42 Z" fill="${h}"/>
+<path d="M 37 22 C 43 19 57 19 63 22" stroke="${hl}" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M 29 30 C 27 34 26 39 27 43" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 38 23 C 36 28 35 34 36 40" fill="none" stroke="${hl2}" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M 50 22 C 50 27 50 33 50 40" fill="none" stroke="${hl2}" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M 62 23 C 64 28 65 34 64 40" fill="none" stroke="${hl2}" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M 71 30 C 73 34 74 39 73 43" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>`;
+  }
+  else if(hs==='messy'){
+    // Irregular spiky shape with flyaway strands
+    bk=`
+<path d="M 50 13 C 44 11 36 13 30 17 C 22 13 14 20 16 30 C 10 26 8 36 14 42 C 8 40 8 52 16 54 C 14 60 16 68 22 66 L 78 66 C 84 68 86 60 84 54 C 92 52 92 40 86 42 C 92 36 90 26 84 30 C 86 20 78 13 70 17 C 64 13 56 11 50 13 Z" fill="${h}"/>
+<path d="M 20 52 C 16 56 15 62 18 64" fill="none" stroke="${h}" stroke-width="8" stroke-linecap="round"/>
+<path d="M 80 52 C 84 56 85 62 82 64" fill="none" stroke="${h}" stroke-width="8" stroke-linecap="round"/>`;
+    fr=`
+<path d="M 22 44 C 26 31 34 23 42 22 C 38 26 37 32 39 38 C 40 29 46 23 50 23 C 54 23 60 29 61 38 C 63 32 62 26 58 22 C 66 23 74 31 78 44 L 75 45 C 70 33 64 26 60 24 C 61 28 62 34 60 39 C 58 30 54 24 50 25 C 46 24 42 30 40 39 C 38 34 39 28 40 24 C 36 26 30 33 25 45 Z" fill="${h}"/>
+<path d="M 36 22 C 34 16 40 12 42 17" fill="none" stroke="${h}" stroke-width="4" stroke-linecap="round"/>
+<path d="M 52 22 C 54 15 60 15 58 21" fill="none" stroke="${h}" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 64 22 C 68 16 72 19 70 24" fill="none" stroke="${h}" stroke-width="3" stroke-linecap="round"/>
+<path d="M 30 27 C 26 22 28 16 32 18" fill="none" stroke="${h}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  else if(hs==='ponytails'){
+    // Center-parted cap + two side ponytails with elastic bands + flowing strands
+    bk=`
+<path d="M 23 55 C 20 37 27 17 50 14 C 73 17 80 37 77 55 C 67 42 50 39 33 42 Z" fill="${h}"/>
+<path d="M 4 28 C 0 30 0 38 4 44 C 0 48 0 56 4 60 C 1 64 2 72 6 74 L 20 74 C 24 70 23 62 19 60 C 23 56 23 48 19 44 C 23 38 22 30 18 28 Z" fill="${h}"/>
+<path d="M 96 28 C 100 30 100 38 96 44 C 100 48 100 56 96 60 C 99 64 98 72 94 74 L 80 74 C 76 70 77 62 81 60 C 77 56 77 48 81 44 C 77 38 78 30 82 28 Z" fill="${h}"/>
+<circle cx="13" cy="74" r="5" fill="${sd}" opacity=".6"/>
+<circle cx="87" cy="74" r="5" fill="${sd}" opacity=".6"/>
+<path d="M 4 42 C 8 46 14 48 12 52 C 8 48 4 46 4 42" fill="none" stroke="${hl2}" stroke-width="2"/>
+<path d="M 4 54 C 8 58 14 60 12 64 C 8 60 4 58 4 54" fill="none" stroke="${hl2}" stroke-width="2"/>
+<path d="M 96 42 C 92 46 86 48 88 52 C 92 48 96 46 96 42" fill="none" stroke="${hl2}" stroke-width="2"/>
+<path d="M 96 54 C 92 58 86 60 88 64 C 92 60 96 58 96 54" fill="none" stroke="${hl2}" stroke-width="2"/>`;
+    fr=`
+<path d="M 25 42 C 27 27 37 21 50 21 C 63 21 73 27 75 42 C 67 30 60 26 50 26 C 40 26 33 30 25 42 Z" fill="${h}"/>
+<path d="M 38 22 C 43 19 57 19 62 22" stroke="${hl}" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M 34 27 C 32 33 31 38 32 42" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 66 27 C 68 33 69 38 68 42" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="50" y1="21" x2="50" y2="42" stroke="${skin}" stroke-width="1.5" opacity=".5"/>`;
+  }
+  else if(hs==='curly'){
+    // Large voluminous curls with S-curve curl details
+    bk=`
+<path d="M 50 9 C 36 9 22 16 16 28 C 10 20 10 10 18 8 C 10 8 4 16 8 26 C 2 22 0 34 6 42 C 0 40 -2 52 6 56 L 94 56 C 102 52 100 40 94 42 C 100 34 98 22 92 26 C 96 16 90 8 82 8 C 90 10 90 20 84 28 C 78 16 64 9 50 9 Z" fill="${h}"/>
+<path d="M 18 40 C 14 44 12 50 16 54" fill="none" stroke="${h}" stroke-width="10" stroke-linecap="round"/>
+<path d="M 82 40 C 86 44 88 50 84 54" fill="none" stroke="${h}" stroke-width="10" stroke-linecap="round"/>`;
+    fr=`
+<path d="M 18 48 C 22 34 30 24 40 22 C 36 26 35 32 37 38 C 38 28 44 22 50 22 C 56 22 62 28 63 38 C 65 32 64 26 60 22 C 70 24 78 34 82 48 L 78 50 C 74 36 66 28 60 25 C 62 30 63 36 61 41 C 58 31 54 25 50 25 C 46 25 42 31 39 41 C 37 36 38 30 40 25 C 34 28 26 36 22 50 Z" fill="${h}"/>
+<path d="M 26 32 C 28 27 34 27 32 33 C 30 37 24 37 26 32 Z" fill="${hl}" opacity=".7"/>
+<path d="M 48 22 C 50 17 56 17 54 23 C 52 27 46 27 48 22 Z" fill="${hl}" opacity=".7"/>
+<path d="M 70 30 C 72 25 78 26 76 31 C 74 35 68 34 70 30 Z" fill="${hl}" opacity=".7"/>
+<path d="M 18 42 C 20 37 26 38 24 43 C 22 47 16 46 18 42 Z" fill="${hl}" opacity=".6"/>
+<path d="M 76 41 C 78 36 84 37 82 42 C 80 46 74 45 76 41 Z" fill="${hl}" opacity=".6"/>
+<path d="M 39 21 C 43 17 57 17 61 21" stroke="${hl}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  }
+  else if(hs==='long'){
+    // Smooth flowing long hair with highlight streaks
+    bk=`
+<path d="M 23 56 C 20 37 27 17 50 14 C 73 17 80 37 77 56 C 67 43 50 40 33 43 Z" fill="${h}"/>
+<path d="M 18 48 C 15 54 14 62 15 70 C 13 76 13 84 15 91 C 13 95 14 100 18 100 L 28 100 C 25 96 24 91 26 87 C 24 80 24 72 26 66 C 24 58 24 52 27 48 Z" fill="${h}"/>
+<path d="M 82 48 C 85 54 86 62 85 70 C 87 76 87 84 85 91 C 87 95 86 100 82 100 L 72 100 C 75 96 76 91 74 87 C 76 80 76 72 74 66 C 76 58 76 52 73 48 Z" fill="${h}"/>
+<path d="M 19 55 C 21 63 21 73 20 82 C 22 73 23 63 22 55" fill="none" stroke="${hl}" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<path d="M 81 55 C 79 63 79 73 80 82 C 78 73 77 63 78 55" fill="none" stroke="${hl}" stroke-width="3" stroke-linecap="round" opacity=".7"/>`;
+    fr=`
+<path d="M 25 43 C 27 27 37 21 50 21 C 63 21 73 27 75 43 C 67 30 60 26 50 26 C 40 26 33 30 25 43 Z" fill="${h}"/>
+<path d="M 37 22 C 43 19 57 19 63 22" stroke="${hl}" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M 33 27 C 31 33 30 39 31 43" fill="none" stroke="${hl}" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+<path d="M 50 22 C 50 28 50 35 50 43" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 67 27 C 69 33 70 39 69 43" fill="none" stroke="${hl}" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
+  }
+  else if(hs==='neat'){
+    // Sleek side-parted hair with gloss shine
+    bk=`
+<path d="M 23 55 C 20 37 27 17 50 14 C 73 17 80 37 77 55 C 67 42 50 39 33 42 Z" fill="${h}"/>`;
+    fr=`
+<path d="M 24 43 C 26 28 37 22 50 22 C 63 22 74 28 76 43 C 68 31 60 27 50 27 C 40 27 32 31 24 43 Z" fill="${h}"/>
+<path d="M 35 23 C 42 19 58 20 65 23" stroke="${hl}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".65"/>
+<path d="M 50 22 C 50 28 49 35 49 43" fill="none" stroke="${hl}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+<path d="M 38 24 C 36 30 35 36 36 43" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 62 24 C 64 30 65 36 64 43" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 24 43 C 32 31 44 26 52 25 C 40 26 30 32 24 43 Z" fill="${sd}" opacity=".2"/>
+<line x1="50" y1="22" x2="50" y2="43" stroke="${skin}" stroke-width="1.2" opacity=".35"/>`;
+  }
+  else if(hs==='wavy'){
+    // Wavy medium-length hair with S-curve texture
+    bk=`
+<path d="M 23 55 C 20 37 27 17 50 14 C 73 17 80 37 77 55 C 67 42 50 39 33 42 Z" fill="${h}"/>
+<path d="M 18 48 C 14 54 17 62 22 58 C 17 64 15 72 20 76 C 15 80 16 90 22 92 C 18 96 19 100 23 100 L 27 100 C 23 96 22 90 26 92 C 21 88 22 78 27 76 C 22 72 24 64 29 58 C 24 62 22 54 18 48 Z" fill="${h}"/>
+<path d="M 82 48 C 86 54 83 62 78 58 C 83 64 85 72 80 76 C 85 80 84 90 78 92 C 82 96 81 100 77 100 L 73 100 C 77 96 78 90 74 92 C 79 88 78 78 73 76 C 78 72 76 64 71 58 C 76 62 78 54 82 48 Z" fill="${h}"/>
+<path d="M 19 56 C 22 63 20 70 18 77" fill="none" stroke="${hl}" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<path d="M 81 56 C 78 63 80 70 82 77" fill="none" stroke="${hl}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`;
+    fr=`
+<path d="M 25 43 C 27 27 37 21 50 21 C 63 21 73 27 75 43 C 67 30 60 26 50 26 C 40 26 33 30 25 43 Z" fill="${h}"/>
+<path d="M 37 22 C 43 19 57 19 63 22" stroke="${hl}" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M 30 29 C 28 34 29 39 27 43" fill="none" stroke="${hl}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+<path d="M 50 22 C 50 28 50 35 50 43" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 70 29 C 72 34 71 39 73 43" fill="none" stroke="${hl}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
+  }
+  else if(hs==='afro'){
+    // Big round afro with texture and top glow
+    bk=`
+<path d="M 50 8 C 32 8 16 16 10 28 C 4 18 4 6 14 4 C 6 4 0 12 4 22 C -2 18 -4 32 4 40 C -2 38 -4 52 6 56 L 94 56 C 104 52 102 38 96 40 C 104 32 102 18 96 22 C 100 12 94 4 86 4 C 96 6 96 18 90 28 C 84 16 68 8 50 8 Z" fill="${h}"/>
+<path d="M 16 38 C 12 44 10 52 14 56" fill="none" stroke="${h}" stroke-width="12" stroke-linecap="round"/>
+<path d="M 84 38 C 88 44 90 52 86 56" fill="none" stroke="${h}" stroke-width="12" stroke-linecap="round"/>`;
+    fr=`
+<path d="M 10 58 C 10 36 20 18 34 11 C 44 6 56 6 66 11 C 80 18 90 36 90 58 L 86 57 C 86 37 76 20 64 14 C 55 9 45 9 36 14 C 24 20 14 37 14 57 Z" fill="${h}"/>
+<ellipse cx="50" cy="11" rx="22" ry="7" fill="${hl}" opacity=".4"/>
+<path d="M 18 22 C 22 17 28 18 26 24" fill="none" stroke="${hl}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+<path d="M 36 10 C 40 5 46 6 44 12" fill="none" stroke="${hl}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+<path d="M 56 9 C 60 4 66 6 64 12" fill="none" stroke="${hl}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+<path d="M 72 14 C 78 10 82 14 80 20" fill="none" stroke="${hl}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>`;
+  }
+  else if(hs==='bob'){
+    // Chin-length bob with blunt cut and shine
+    bk=`
+<path d="M 23 55 C 20 37 27 17 50 14 C 73 17 80 37 77 55 C 67 42 50 39 33 42 Z" fill="${h}"/>
+<path d="M 18 48 L 28 48 L 28 80 C 28 81 26 82 25 81 L 18 79 Z" fill="${h}"/>
+<path d="M 82 48 L 72 48 L 72 80 C 72 81 74 82 75 81 L 82 79 Z" fill="${h}"/>
+<path d="M 28 79 C 40 85 60 85 72 79 L 72 82 C 60 88 40 88 28 82 Z" fill="${h}"/>
+<path d="M 28 79 C 40 85 60 85 72 79" fill="none" stroke="${sd}" stroke-width="2.5"/>`;
+    fr=`
+<path d="M 25 43 C 27 27 37 21 50 21 C 63 21 73 27 75 43 C 67 30 60 26 50 26 C 40 26 33 30 25 43 Z" fill="${h}"/>
+<path d="M 37 22 C 43 19 57 19 63 22" stroke="${hl}" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M 33 27 C 31 33 30 39 31 43" fill="none" stroke="${hl}" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+<path d="M 50 22 C 50 28 50 34 50 42" fill="none" stroke="${hl2}" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 67 27 C 69 33 70 39 69 43" fill="none" stroke="${hl}" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>`;
+  }
+
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    ${bk}
+    <ellipse cx="23" cy="57" rx="5" ry="7" fill="${skin}"/>
+    <ellipse cx="77" cy="57" rx="5" ry="7" fill="${skin}"/>
+    <ellipse cx="50" cy="57" rx="27" ry="29" fill="${skin}"/>
+    <ellipse cx="39" cy="53" rx="7.5" ry="8" fill="#fff"/>
+    <ellipse cx="61" cy="53" rx="7.5" ry="8" fill="#fff"/>
+    <circle cx="40" cy="54" r="5.2" fill="#3d2b1f"/>
+    <circle cx="62" cy="54" r="5.2" fill="#3d2b1f"/>
+    <circle cx="40" cy="54.5" r="3" fill="#111"/>
+    <circle cx="62" cy="54.5" r="3" fill="#111"/>
+    <circle cx="42" cy="51.5" r="2" fill="#fff"/>
+    <circle cx="64" cy="51.5" r="2" fill="#fff"/>
+    <path d="M 31 44 Q 39 40 47 44" fill="none" stroke="${h}" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M 53 44 Q 61 40 69 44" fill="none" stroke="${h}" stroke-width="2.8" stroke-linecap="round"/>
+    <ellipse cx="50" cy="64" rx="3" ry="2" fill="rgba(0,0,0,.1)"/>
+    <ellipse cx="32" cy="67" rx="8" ry="5.5" fill="#ffb3a7" opacity=".45"/>
+    <ellipse cx="68" cy="67" rx="8" ry="5.5" fill="#ffb3a7" opacity=".45"/>
+    <path d="M 41 73 Q 50 81 59 73" fill="none" stroke="#cc6666" stroke-width="2.5" stroke-linecap="round"/>
+    ${fr}
+  </svg>`;
+}
+
+function topSVG(ti){
+  const t=TOPS[ti],c=t.c,s=t.s;
+  const dk='rgba(0,0,0,.18)',lt='rgba(255,255,255,.22)';
+  const fold=`fill="none" stroke="rgba(0,0,0,.07)" stroke-width="1.5" stroke-linecap="round"`;
+  let sh='';
+
+  if(s==='sweater'){
+    sh=`<!-- long-sleeve sweater body -->
+      <path d="M 35,20 L 18,25 L 0,46 L 0,70 L 14,72 L 18,48 L 20,90 L 80,90 L 82,48 L 86,72 L 100,70 L 100,46 L 82,25 L 65,20 Q 50,11 35,20 Z" fill="${c}"/>
+      <!-- collar rib (darker band) -->
+      <path d="M 35,20 Q 50,10 65,20 Q 57,31 50,31 Q 43,31 35,20 Z" fill="${dk}"/>
+      <!-- collar rib texture lines -->
+      <path d="M 38,20 Q 50,13 62,20" fill="none" stroke="${lt}" stroke-width="1"/>
+      <path d="M 40,23 Q 50,17 60,23" fill="none" stroke="${lt}" stroke-width="1"/>
+      <!-- left sleeve cuff rib -->
+      <rect x="0" y="64" width="14" height="8" rx="3" fill="${dk}"/>
+      <line x1="2" y1="67" x2="12" y2="67" stroke="${lt}" stroke-width="1"/>
+      <line x1="2" y1="70" x2="12" y2="70" stroke="${lt}" stroke-width="1"/>
+      <!-- right sleeve cuff rib -->
+      <rect x="86" y="64" width="14" height="8" rx="3" fill="${dk}"/>
+      <line x1="88" y1="67" x2="98" y2="67" stroke="${lt}" stroke-width="1"/>
+      <line x1="88" y1="70" x2="98" y2="70" stroke="${lt}" stroke-width="1"/>
+      <!-- hem rib -->
+      <rect x="20" y="86" width="60" height="5" rx="0" fill="${dk}"/>
+      <line x1="20" y1="88" x2="80" y2="88" stroke="${lt}" stroke-width="1"/>
+      <!-- body fold lines -->
+      <line x1="35" y1="31" x2="31" y2="86" ${fold}/>
+      <line x1="65" y1="31" x2="69" y2="86" ${fold}/>`;
+  } else if(s==='hoodie'){
+    sh=`<!-- hood visible at top -->
+      <ellipse cx="50" cy="14" rx="28" ry="15" fill="${c}"/>
+      <ellipse cx="50" cy="14" rx="22" ry="10" fill="${dk}"/>
+      <!-- hoodie body + long sleeves -->
+      <path d="M 34,22 L 18,27 L 0,46 L 0,70 L 14,72 L 18,50 L 20,90 L 80,90 L 82,50 L 86,72 L 100,70 L 100,46 L 82,27 L 66,22 Q 50,14 34,22 Z" fill="${c}"/>
+      <!-- drawstrings -->
+      <line x1="46" y1="22" x2="43" y2="54" stroke="rgba(0,0,0,.28)" stroke-width="2" stroke-linecap="round"/>
+      <line x1="54" y1="22" x2="57" y2="54" stroke="rgba(0,0,0,.28)" stroke-width="2" stroke-linecap="round"/>
+      <!-- kangaroo pocket -->
+      <rect x="30" y="56" width="40" height="24" rx="5" fill="${dk}"/>
+      <!-- pocket opening seam -->
+      <line x1="32" y1="56" x2="68" y2="56" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/>
+      <!-- pocket divider -->
+      <line x1="50" y1="56" x2="50" y2="80" stroke="rgba(0,0,0,.12)" stroke-width="1"/>
+      <!-- sleeve cuffs -->
+      <rect x="0" y="65" width="14" height="8" rx="3" fill="${dk}"/>
+      <line x1="2" y1="68" x2="12" y2="68" stroke="${lt}" stroke-width="1"/>
+      <rect x="86" y="65" width="14" height="8" rx="3" fill="${dk}"/>
+      <line x1="88" y1="68" x2="98" y2="68" stroke="${lt}" stroke-width="1"/>
+      <!-- body fold -->
+      <line x1="34" y1="30" x2="30" y2="54" ${fold}/>
+      <line x1="66" y1="30" x2="70" y2="54" ${fold}/>`;
+  } else if(s==='tee'){
+    sh=`<!-- t-shirt body + short sleeves -->
+      <path d="M 37,18 L 20,23 L 2,36 L 2,52 L 16,54 L 20,32 L 20,88 L 80,88 L 80,32 L 84,54 L 98,52 L 98,36 L 80,23 L 63,18 Q 50,10 37,18 Z" fill="${c}"/>
+      <!-- crew neck collar -->
+      <path d="M 37,18 Q 50,9 63,18 Q 55,28 50,28 Q 45,28 37,18 Z" fill="${dk}"/>
+      <!-- sleeve hem lines -->
+      <line x1="2" y1="48" x2="16" y2="54" stroke="${dk}" stroke-width="2"/>
+      <line x1="98" y1="48" x2="84" y2="54" stroke="${dk}" stroke-width="2"/>
+      <!-- side seams -->
+      <line x1="20" y1="32" x2="20" y2="88" stroke="${dk}" stroke-width="1"/>
+      <line x1="80" y1="32" x2="80" y2="88" stroke="${dk}" stroke-width="1"/>
+      <!-- body fold lines -->
+      <line x1="37" y1="28" x2="33" y2="88" ${fold}/>
+      <line x1="63" y1="28" x2="67" y2="88" ${fold}/>
+      <!-- bottom hem -->
+      <line x1="20" y1="86" x2="80" y2="86" stroke="${dk}" stroke-width="2"/>`;
+  } else if(s==='crop'){
+    sh=`<!-- crop top body + short sleeves -->
+      <path d="M 37,18 L 20,23 L 2,36 L 2,50 L 16,52 L 20,32 L 20,70 L 80,70 L 80,32 L 84,52 L 98,50 L 98,36 L 80,23 L 63,18 Q 50,10 37,18 Z" fill="${c}"/>
+      <!-- collar -->
+      <path d="M 37,18 Q 50,9 63,18 Q 55,28 50,28 Q 45,28 37,18 Z" fill="${dk}"/>
+      <!-- sleeve hem -->
+      <line x1="2" y1="46" x2="16" y2="52" stroke="${dk}" stroke-width="2"/>
+      <line x1="98" y1="46" x2="84" y2="52" stroke="${dk}" stroke-width="2"/>
+      <!-- ruffle / scallop hem -->
+      <path d="M 20,68 Q 28,74 36,68 Q 44,74 50,68 Q 56,74 64,68 Q 72,74 80,68 L 80,72 Q 72,78 64,72 Q 56,78 50,72 Q 44,78 36,72 Q 28,78 20,72 Z" fill="${dk}"/>
+      <line x1="37" y1="28" x2="33" y2="68" ${fold}/>
+      <line x1="63" y1="28" x2="67" y2="68" ${fold}/>`;
+  } else if(s==='cardigan'){
+    sh=`<!-- long cardigan body + long sleeves -->
+      <path d="M 35,20 L 18,26 L 0,46 L 0,70 L 14,72 L 18,50 L 20,94 L 80,94 L 82,50 L 86,72 L 100,70 L 100,46 L 82,26 L 65,20 L 58,14 L 50,16 L 42,14 Z" fill="${c}"/>
+      <!-- left lapel (V-neck opening) -->
+      <path d="M 42,14 L 48,52 L 50,52 L 50,16 Z" fill="${dk}"/>
+      <!-- right lapel -->
+      <path d="M 58,14 L 52,52 L 50,52 L 50,16 Z" fill="${dk}"/>
+      <!-- lapel edge lines -->
+      <line x1="42" y1="14" x2="48" y2="52" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/>
+      <line x1="58" y1="14" x2="52" y2="52" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/>
+      <!-- buttons -->
+      <circle cx="50" cy="58" r="3.5" fill="rgba(255,255,255,.75)" stroke="rgba(0,0,0,.2)" stroke-width="1"/>
+      <circle cx="50" cy="70" r="3.5" fill="rgba(255,255,255,.75)" stroke="rgba(0,0,0,.2)" stroke-width="1"/>
+      <circle cx="50" cy="82" r="3.5" fill="rgba(255,255,255,.75)" stroke="rgba(0,0,0,.2)" stroke-width="1"/>
+      <!-- sleeve cuffs -->
+      <rect x="0" y="65" width="14" height="8" rx="3" fill="${dk}"/>
+      <rect x="86" y="65" width="14" height="8" rx="3" fill="${dk}"/>
+      <!-- fringe/hem detail -->
+      ${[22,30,38,46,54,62,70,78].map(x=>`<line x1="${x}" y1="92" x2="${x-1}" y2="100" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`).join('')}
+      <line x1="35" y1="28" x2="31" y2="90" ${fold}/>
+      <line x1="65" y1="28" x2="69" y2="90" ${fold}/>`;
+  } else if(s==='jersey'){
+    sh=`<!-- jersey body + short sleeves -->
+      <path d="M 37,18 L 20,23 L 2,36 L 2,50 L 16,52 L 20,32 L 20,88 L 80,88 L 80,32 L 84,52 L 98,50 L 98,36 L 80,23 L 63,18 Q 50,10 37,18 Z" fill="${c}"/>
+      <!-- V-neck collar -->
+      <path d="M 40,18 L 50,34 L 60,18 Q 50,10 40,18 Z" fill="${dk}"/>
+      <!-- side stripes -->
+      <rect x="20" y="32" width="7" height="56" fill="${lt}"/>
+      <rect x="73" y="32" width="7" height="56" fill="${lt}"/>
+      <!-- sleeve stripes -->
+      <rect x="2" y="36" width="14" height="5" fill="${lt}"/>
+      <rect x="84" y="36" width="14" height="5" fill="${lt}"/>
+      <!-- sleeve hem -->
+      <line x1="2" y1="48" x2="16" y2="52" stroke="${dk}" stroke-width="2"/>
+      <line x1="98" y1="48" x2="84" y2="52" stroke="${dk}" stroke-width="2"/>
+      <!-- number -->
+      <text x="50" y="66" text-anchor="middle" fill="white" font-size="24" font-weight="900" opacity=".88">12</text>`;
+  } else if(s==='blouse'){
+    sh=`<!-- flowy blouse body + 3/4 sleeves -->
+      <path d="M 37,18 L 20,24 L 2,42 L 2,64 L 16,66 L 18,46 L 18,90 L 82,90 L 82,46 L 84,66 L 98,64 L 98,42 L 80,24 L 63,18 Q 50,10 37,18 Z" fill="${c}"/>
+      <!-- layered ruffled collar -->
+      <path d="M 37,18 Q 50,8 63,18 L 60,24 Q 50,18 40,24 Z" fill="${lt}"/>
+      <path d="M 40,16 Q 50,6 60,16 L 57,22 Q 50,13 43,22 Z" fill="rgba(255,255,255,.3)"/>
+      <!-- sleeve cuffs (3/4 length) -->
+      <rect x="2" y="58" width="14" height="9" rx="4" fill="${dk}"/>
+      <line x1="3" y1="62" x2="14" y2="62" stroke="${lt}" stroke-width="1"/>
+      <rect x="84" y="58" width="14" height="9" rx="4" fill="${dk}"/>
+      <line x1="86" y1="62" x2="97" y2="62" stroke="${lt}" stroke-width="1"/>
+      <!-- front bow/tie accent -->
+      <path d="M 44,38 Q 50,34 56,38 Q 50,44 44,38 Z" fill="${lt}"/>
+      <ellipse cx="50" cy="38" rx="4" ry="3" fill="rgba(255,255,255,.4)"/>
+      <line x1="37" y1="28" x2="32" y2="90" ${fold}/>
+      <line x1="63" y1="28" x2="68" y2="90" ${fold}/>`;
+  } else {
+    sh=`<path d="M 37,18 L 20,23 L 2,36 L 2,50 L 16,52 L 20,32 L 20,88 L 80,88 L 80,32 L 84,52 L 98,50 L 98,36 L 80,23 L 63,18 Q 50,10 37,18 Z" fill="${c}"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${sh}</svg>`;
+}
+
+function btmSVG(bi){
+  const b=BTMS[bi],c=b.c,bd=b.bd||'none',s=b.s;
+  const dk='rgba(0,0,0,.18)',lt='rgba(255,255,255,.22)';
+  const seam=`stroke="rgba(0,0,0,.1)" stroke-width="1.5" stroke-linecap="round"`;
+  let sh='';
+
+  if(s==='shorts'){
+    sh=`<!-- waistband with belt loops -->
+      <rect x="10" y="7" width="80" height="14" rx="5" fill="${c}"/>
+      <rect x="10" y="7" width="80" height="6" rx="3" fill="${dk}"/>
+      <rect x="22" y="6" width="5" height="11" rx="2" fill="${dk}"/>
+      <rect x="47" y="6" width="5" height="11" rx="2" fill="${dk}"/>
+      <rect x="72" y="6" width="5" height="11" rx="2" fill="${dk}"/>
+      <!-- drawstring -->
+      <line x1="36" y1="9" x2="36" y2="18" stroke="rgba(0,0,0,.3)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="64" y1="9" x2="64" y2="18" stroke="rgba(0,0,0,.3)" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- left leg -->
+      <path d="M 10,21 L 8,72 Q 10,78 22,80 L 46,80 L 46,21 Z" fill="${c}"/>
+      <!-- right leg -->
+      <path d="M 90,21 L 92,72 Q 90,78 78,80 L 54,80 L 54,21 Z" fill="${c}"/>
+      <!-- crotch gusset -->
+      <path d="M 46,21 L 46,40 Q 50,48 54,40 L 54,21" fill="${dk}" opacity=".45"/>
+      <!-- pockets -->
+      <path d="M 13,23 Q 24,24 26,36 L 13,34 Z" fill="${dk}" opacity=".4"/>
+      <line x1="13" y1="23" x2="26" y2="36" ${seam}/>
+      <path d="M 87,23 Q 76,24 74,36 L 87,34 Z" fill="${dk}" opacity=".4"/>
+      <line x1="87" y1="23" x2="74" y2="36" ${seam}/>
+      <!-- leg hem fold -->
+      <line x1="8" y1="70" x2="46" y2="80" ${seam}/>
+      <line x1="92" y1="70" x2="54" y2="80" ${seam}/>
+      ${bd!=='none'?`<rect x="8" y="7" width="84" height="75" rx="5" fill="none" stroke="${bd}" stroke-width="1.5"/>`:''}`;
+  } else if(s==='jeans'){
+    sh=`<!-- waistband with clasp + belt loops -->
+      <rect x="10" y="5" width="80" height="15" rx="4" fill="${c}"/>
+      <rect x="10" y="5" width="80" height="7" rx="3" fill="${dk}"/>
+      <circle cx="50" cy="9" r="3" fill="rgba(255,255,255,.55)" stroke="${dk}" stroke-width="1"/>
+      <rect x="18" y="4" width="5" height="13" rx="2" fill="${dk}"/>
+      <rect x="47" y="4" width="5" height="13" rx="2" fill="${dk}"/>
+      <rect x="75" y="4" width="5" height="13" rx="2" fill="${dk}"/>
+      <!-- left pant leg -->
+      <path d="M 10,20 L 8,93 L 44,93 L 46,20 Z" fill="${c}"/>
+      <!-- right pant leg -->
+      <path d="M 90,20 L 92,93 L 56,93 L 54,20 Z" fill="${c}"/>
+      <!-- crotch curve -->
+      <path d="M 46,20 L 46,44 Q 50,52 54,44 L 54,20" fill="${dk}" opacity=".45"/>
+      <!-- angled front pockets -->
+      <path d="M 12,22 Q 24,22 27,38 L 13,33 Z" fill="${dk}" opacity=".35"/>
+      <line x1="12" y1="22" x2="27" y2="38" ${seam}/>
+      <path d="M 88,22 Q 76,22 73,38 L 87,33 Z" fill="${dk}" opacity=".35"/>
+      <line x1="88" y1="22" x2="73" y2="38" ${seam}/>
+      <!-- back pockets (faint outline) -->
+      <rect x="15" y="28" width="18" height="15" rx="2" fill="none" stroke="${lt}" stroke-width="1.2"/>
+      <rect x="67" y="28" width="18" height="15" rx="2" fill="none" stroke="${lt}" stroke-width="1.2"/>
+      <!-- outer side seams -->
+      <line x1="10" y1="20" x2="8" y2="93" ${seam}/>
+      <line x1="90" y1="20" x2="92" y2="93" ${seam}/>
+      <!-- inner leg seam -->
+      <line x1="28" y1="48" x2="26" y2="93" ${seam}/>
+      <line x1="72" y1="48" x2="74" y2="93" ${seam}/>
+      <!-- bottom hem cuffs -->
+      <rect x="8" y="89" width="36" height="5" rx="2" fill="${dk}" opacity=".55"/>
+      <rect x="56" y="89" width="36" height="5" rx="2" fill="${dk}" opacity=".55"/>`;
+  } else if(s==='bshorts'){
+    sh=`<!-- elastic waistband -->
+      <rect x="8" y="5" width="84" height="17" rx="6" fill="${c}"/>
+      <rect x="8" y="5" width="84" height="8" rx="4" fill="${dk}"/>
+      <line x1="10" y1="10" x2="90" y2="10" stroke="${lt}" stroke-width="1"/>
+      <line x1="10" y1="14" x2="90" y2="14" stroke="${lt}" stroke-width="1"/>
+      <!-- left leg -->
+      <path d="M 8,22 L 6,74 Q 8,80 20,82 L 46,82 L 46,22 Z" fill="${c}"/>
+      <!-- right leg -->
+      <path d="M 92,22 L 94,74 Q 92,80 80,82 L 54,82 L 54,22 Z" fill="${c}"/>
+      <!-- gusset -->
+      <path d="M 46,22 L 46,42 Q 50,50 54,42 L 54,22" fill="${dk}" opacity=".4"/>
+      <!-- side stripes -->
+      <rect x="8" y="22" width="9" height="60" fill="${lt}"/>
+      <rect x="83" y="22" width="9" height="60" fill="${lt}"/>
+      <!-- number -->
+      <text x="50" y="60" text-anchor="middle" fill="white" font-size="22" font-weight="900" opacity=".85">12</text>
+      <!-- leg hem -->
+      <line x1="6" y1="70" x2="46" y2="82" ${seam}/>
+      <line x1="94" y1="70" x2="54" y2="82" ${seam}/>`;
+  } else if(s==='leggings'){
+    sh=`<!-- waistband -->
+      <rect x="14" y="5" width="72" height="13" rx="5" fill="${c}"/>
+      <rect x="14" y="5" width="72" height="6" rx="3" fill="${dk}"/>
+      <!-- left leg (slim, fitted) -->
+      <path d="M 14,18 L 12,93 L 43,93 L 46,18 Z" fill="${c}"/>
+      <!-- right leg (slim, fitted) -->
+      <path d="M 86,18 L 88,93 L 57,93 L 54,18 Z" fill="${c}"/>
+      <!-- crotch -->
+      <path d="M 46,18 L 46,40 Q 50,48 54,40 L 54,18" fill="${dk}" opacity=".4"/>
+      <!-- inner seam -->
+      <line x1="29" y1="40" x2="28" y2="93" stroke="${lt}" stroke-width="1"/>
+      <line x1="71" y1="40" x2="72" y2="93" stroke="${lt}" stroke-width="1"/>
+      <!-- outer seam (subtle) -->
+      <line x1="13" y1="18" x2="12" y2="93" ${seam}/>
+      <line x1="87" y1="18" x2="88" y2="93" ${seam}/>
+      <!-- shin highlight (glossy look) -->
+      <line x1="22" y1="50" x2="21" y2="86" stroke="rgba(255,255,255,.13)" stroke-width="4" stroke-linecap="round"/>
+      <line x1="78" y1="50" x2="79" y2="86" stroke="rgba(255,255,255,.13)" stroke-width="4" stroke-linecap="round"/>
+      <!-- ankle cuffs -->
+      <rect x="12" y="89" width="31" height="6" rx="3" fill="${dk}" opacity=".65"/>
+      <rect x="57" y="89" width="31" height="6" rx="3" fill="${dk}" opacity=".65"/>`;
+  } else if(s==='sweats'){
+    sh=`<!-- waistband with drawstring -->
+      <rect x="10" y="5" width="80" height="17" rx="6" fill="${c}"/>
+      <rect x="10" y="5" width="80" height="8" rx="4" fill="${dk}"/>
+      <!-- drawstring eyelets -->
+      <circle cx="44" cy="9" r="2.5" fill="${dk}"/>
+      <circle cx="56" cy="9" r="2.5" fill="${dk}"/>
+      <path d="M 44,12 L 40,24" stroke="rgba(255,255,255,.65)" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M 56,12 L 60,24" stroke="rgba(255,255,255,.65)" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- left pant leg (wide/baggy) -->
+      <path d="M 10,22 L 5,87 Q 7,94 22,94 L 46,94 L 46,22 Z" fill="${c}"/>
+      <!-- right pant leg (wide/baggy) -->
+      <path d="M 90,22 L 95,87 Q 93,94 78,94 L 54,94 L 54,22 Z" fill="${c}"/>
+      <!-- crotch -->
+      <path d="M 46,22 L 46,44 Q 50,52 54,44 L 54,22" fill="${dk}" opacity=".4"/>
+      <!-- baggy fold highlights -->
+      <line x1="14" y1="30" x2="8" y2="87" stroke="rgba(255,255,255,.1)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="86" y1="30" x2="92" y2="87" stroke="rgba(255,255,255,.1)" stroke-width="3" stroke-linecap="round"/>
+      <!-- elastic ankle cuffs -->
+      <rect x="5" y="87" width="41" height="9" rx="4" fill="${dk}" opacity=".6"/>
+      <rect x="54" y="87" width="41" height="9" rx="4" fill="${dk}" opacity=".6"/>
+      <line x1="7" y1="91" x2="44" y2="91" stroke="${lt}" stroke-width="1"/>
+      <line x1="56" y1="91" x2="93" y2="91" stroke="${lt}" stroke-width="1"/>`;
+  } else if(s==='skirt'){
+    sh=`<!-- waistband -->
+      <rect x="18" y="5" width="64" height="15" rx="5" fill="${c}"/>
+      <rect x="18" y="5" width="64" height="7" rx="3" fill="${dk}"/>
+      <rect x="44" y="4" width="12" height="12" rx="2" fill="${dk}" opacity=".6"/>
+      <!-- A-line skirt body -->
+      <path d="M 18,20 L 4,92 L 96,92 L 82,20 Z" fill="${c}"/>
+      <!-- shadow on left fold -->
+      <path d="M 18,20 L 4,92 L 16,92 L 28,20 Z" fill="${dk}" opacity=".2"/>
+      <!-- pleat / fold lines radiating outward -->
+      <line x1="26" y1="20" x2="13" y2="92" stroke="${lt}" stroke-width="1.5"/>
+      <line x1="34" y1="20" x2="27" y2="92" stroke="${lt}" stroke-width="1.5"/>
+      <line x1="42" y1="20" x2="41" y2="92" stroke="${lt}" stroke-width="1.5"/>
+      <line x1="50" y1="20" x2="50" y2="92" stroke="${lt}" stroke-width="1.5"/>
+      <line x1="58" y1="20" x2="59" y2="92" stroke="${lt}" stroke-width="1.5"/>
+      <line x1="66" y1="20" x2="73" y2="92" stroke="${lt}" stroke-width="1.5"/>
+      <line x1="74" y1="20" x2="87" y2="92" stroke="${lt}" stroke-width="1.5"/>
+      <!-- hem highlight -->
+      <line x1="4" y1="90" x2="96" y2="90" stroke="${lt}" stroke-width="2"/>`;
+  } else if(s==='cargo'){
+    sh=`<!-- waistband with belt -->
+      <rect x="8" y="5" width="84" height="14" rx="4" fill="${c}"/>
+      <rect x="8" y="5" width="84" height="6" rx="3" fill="${dk}"/>
+      <!-- belt detail -->
+      <rect x="8" y="10" width="84" height="5" rx="2" fill="rgba(0,0,0,.25)"/>
+      <rect x="44" y="8" width="12" height="10" rx="2" fill="rgba(255,255,255,.4)"/>
+      <!-- left pant leg -->
+      <path d="M 8,19 L 6,93 L 44,93 L 46,19 Z" fill="${c}"/>
+      <!-- right pant leg -->
+      <path d="M 92,19 L 94,93 L 56,93 L 54,19 Z" fill="${c}"/>
+      <!-- crotch curve -->
+      <path d="M 46,19 L 46,42 Q 50,50 54,42 L 54,19" fill="${dk}" opacity=".4"/>
+      <!-- LEFT cargo pocket (with flap) -->
+      <rect x="10" y="44" width="22" height="22" rx="3" fill="${c}" stroke="${dk}" stroke-width="1.8"/>
+      <rect x="10" y="44" width="22" height="8" rx="3" fill="${dk}" opacity=".4"/>
+      <line x1="21" y1="48" x2="21" y2="52" stroke="rgba(0,0,0,.3)" stroke-width="1.5"/>
+      <!-- RIGHT cargo pocket -->
+      <rect x="68" y="44" width="22" height="22" rx="3" fill="${c}" stroke="${dk}" stroke-width="1.8"/>
+      <rect x="68" y="44" width="22" height="8" rx="3" fill="${dk}" opacity=".4"/>
+      <line x1="79" y1="48" x2="79" y2="52" stroke="rgba(0,0,0,.3)" stroke-width="1.5"/>
+      <!-- side seams -->
+      <line x1="8" y1="19" x2="6" y2="93" ${seam}/>
+      <line x1="92" y1="19" x2="94" y2="93" ${seam}/>
+      <!-- knee patches (utility look) -->
+      <rect x="11" y="68" width="20" height="17" rx="2" fill="${dk}" opacity=".18"/>
+      <rect x="69" y="68" width="20" height="17" rx="2" fill="${dk}" opacity=".18"/>
+      <!-- bottom hems -->
+      <rect x="6" y="89" width="38" height="5" rx="2" fill="${dk}" opacity=".5"/>
+      <rect x="56" y="89" width="38" height="5" rx="2" fill="${dk}" opacity=".5"/>`;
+  } else {
+    sh=`<path d="M 16,8 L 84,8 L 82,90 L 60,90 L 50,52 L 40,90 L 18,90 Z" fill="${c}"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${sh}</svg>`;
+}
+
+function buildCharSVG(av){
+  const skin=SKINS[av.skin];
+  const f=FACES[av.face],h=f.h,hs=f.s;
+  const tc=TOPS[av.top].c,ts=TOPS[av.top].s;
+  const bc=BTMS[av.btm].c,bs=BTMS[av.btm].s;
+  const dk='rgba(0,0,0,.16)',lt='rgba(255,255,255,.22)';
+
+  // ── Hair — layered: hairBack (behind head) + hairFront (bangs, drawn after face) ──
+  // Head: cx=55, cy=44, rx=23, ry=26 → top y≈18, hairline y≈29, sides x≈32/78
+  const hsd='rgba(0,0,0,.22)', hhl='rgba(255,255,255,.32)', hhl2='rgba(255,255,255,.18)';
+  let hairBack='', hairFront='';
+
+  if(hs==='braids'){
+    hairBack=`
+<path d="M 32 46 C 30 30 36 13 55 10 C 74 13 80 30 78 46 C 70 34 55 31 40 34 Z" fill="${h}"/>
+<path d="M 24 41 L 35 41 C 37 47 37 54 34 57 C 37 61 37 68 34 72 C 37 76 36 82 32 85 L 26 85 C 30 82 30 76 27 72 C 30 68 30 61 27 57 C 30 54 30 47 24 41 Z" fill="${h}"/>
+<path d="M 86 41 L 75 41 C 73 47 73 54 76 57 C 73 61 73 68 76 72 C 73 76 74 82 78 85 L 84 85 C 80 82 80 76 83 72 C 80 68 80 61 83 57 C 80 54 80 47 86 41 Z" fill="${h}"/>
+<path d="M 24 48 Q 30 51 35 48" fill="none" stroke="${hsd}" stroke-width="2" stroke-linecap="round"/>
+<path d="M 24 55 Q 30 58 35 55" fill="none" stroke="${hsd}" stroke-width="2" stroke-linecap="round"/>
+<path d="M 24 62 Q 30 65 35 62" fill="none" stroke="${hsd}" stroke-width="2" stroke-linecap="round"/>
+<path d="M 24 69 Q 30 72 35 69" fill="none" stroke="${hsd}" stroke-width="2" stroke-linecap="round"/>
+<path d="M 86 48 Q 80 51 75 48" fill="none" stroke="${hsd}" stroke-width="2" stroke-linecap="round"/>
+<path d="M 86 55 Q 80 58 75 55" fill="none" stroke="${hsd}" stroke-width="2" stroke-linecap="round"/>
+<path d="M 86 62 Q 80 65 75 62" fill="none" stroke="${hsd}" stroke-width="2" stroke-linecap="round"/>
+<path d="M 86 69 Q 80 72 75 69" fill="none" stroke="${hsd}" stroke-width="2" stroke-linecap="round"/>`;
+    hairFront=`
+<path d="M 33 33 C 35 21 43 16 55 16 C 67 16 75 21 77 33 C 70 24 63 20 55 20 C 47 20 40 24 33 33 Z" fill="${h}"/>
+<path d="M 43 17 C 48 14 62 14 67 17" stroke="${hhl}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M 39 21 C 37 26 36 31 37 34" fill="none" stroke="${hhl2}" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M 71 21 C 73 26 74 31 73 34" fill="none" stroke="${hhl2}" stroke-width="1.2" stroke-linecap="round"/>
+<line x1="55" y1="16" x2="55" y2="33" stroke="${skin}" stroke-width="1.2" opacity=".5"/>`;
+  }
+  else if(hs==='short'){
+    hairBack=`<path d="M 32 44 C 30 30 36 13 55 10 C 74 13 80 30 78 44 C 70 33 55 30 40 33 Z" fill="${h}"/>`;
+    hairFront=`
+<path d="M 33 33 C 35 21 43 16 55 16 C 67 16 75 21 77 33 C 70 24 63 20 55 20 C 47 20 40 24 33 33 Z" fill="${h}"/>
+<path d="M 41 17 C 47 14 63 14 69 17" stroke="${hhl}" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M 37 22 C 35 26 34 30 35 33" fill="none" stroke="${hhl2}" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M 55 17 C 55 21 55 27 55 33" fill="none" stroke="${hhl2}" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M 73 22 C 75 26 76 30 75 33" fill="none" stroke="${hhl2}" stroke-width="1.2" stroke-linecap="round"/>`;
+  }
+  else if(hs==='messy'){
+    hairBack=`
+<path d="M 55 8 C 43 6 31 12 25 22 C 18 14 16 6 24 4 C 14 4 8 14 14 24 C 6 22 4 34 12 40 C 6 40 4 52 14 54 L 96 54 C 106 52 104 40 98 40 C 106 34 104 22 96 24 C 102 14 96 4 86 4 C 94 6 92 14 86 22 C 80 12 68 6 55 8 Z" fill="${h}"/>
+<path d="M 16 40 C 12 44 12 52 16 52" fill="none" stroke="${h}" stroke-width="8" stroke-linecap="round"/>
+<path d="M 94 40 C 98 44 98 52 94 52" fill="none" stroke="${h}" stroke-width="8" stroke-linecap="round"/>`;
+    hairFront=`
+<path d="M 33 34 C 35 22 41 16 49 15 C 45 19 44 25 46 30 C 47 22 52 16 55 16 C 58 16 63 22 64 30 C 66 25 65 19 61 15 C 69 16 75 22 77 34 L 74 35 C 71 25 65 18 61 17 C 62 21 63 27 61 31 C 59 23 57 17 55 18 C 53 17 51 23 49 31 C 47 27 48 21 49 17 C 45 18 39 25 36 35 Z" fill="${h}"/>
+<path d="M 38 15 C 36 10 42 6 44 10" fill="none" stroke="${h}" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 55 14 C 57 8 63 8 61 13" fill="none" stroke="${h}" stroke-width="3" stroke-linecap="round"/>
+<path d="M 70 15 C 72 10 76 13 74 18" fill="none" stroke="${h}" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
+  else if(hs==='ponytails'){
+    hairBack=`
+<path d="M 32 45 C 30 30 36 13 55 10 C 74 13 80 30 78 45 C 70 34 55 31 40 34 Z" fill="${h}"/>
+<path d="M 2 22 C -2 26 -2 36 2 42 C -2 46 -2 54 2 58 C -1 62 0 70 4 72 L 18 72 C 22 68 21 60 17 58 C 21 54 21 46 17 42 C 21 36 20 26 16 22 Z" fill="${h}"/>
+<path d="M 108 22 C 112 26 112 36 108 42 C 112 46 112 54 108 58 C 111 62 110 70 106 72 L 92 72 C 88 68 89 60 93 58 C 89 54 89 46 93 42 C 89 36 90 26 94 22 Z" fill="${h}"/>
+<circle cx="10" cy="72" r="4" fill="${hsd}" opacity=".6"/>
+<circle cx="100" cy="72" r="4" fill="${hsd}" opacity=".6"/>
+<path d="M 2 40 C 5 44 11 46 10 50 C 7 46 3 44 2 40" fill="none" stroke="${hhl2}" stroke-width="1.8"/>
+<path d="M 2 52 C 5 56 11 58 10 62 C 7 58 3 56 2 52" fill="none" stroke="${hhl2}" stroke-width="1.8"/>
+<path d="M 108 40 C 105 44 99 46 100 50 C 103 46 107 44 108 40" fill="none" stroke="${hhl2}" stroke-width="1.8"/>
+<path d="M 108 52 C 105 56 99 58 100 62 C 103 58 107 56 108 52" fill="none" stroke="${hhl2}" stroke-width="1.8"/>`;
+    hairFront=`
+<path d="M 33 33 C 35 21 43 16 55 16 C 67 16 75 21 77 33 C 70 24 63 20 55 20 C 47 20 40 24 33 33 Z" fill="${h}"/>
+<path d="M 43 17 C 48 14 62 14 67 17" stroke="${hhl}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<line x1="55" y1="16" x2="55" y2="33" stroke="${skin}" stroke-width="1.2" opacity=".5"/>`;
+  }
+  else if(hs==='curly'){
+    hairBack=`
+<path d="M 55 7 C 38 7 22 14 16 26 C 10 16 10 6 20 4 C 10 4 4 14 8 24 C 2 20 0 32 6 40 C 0 38 -2 50 8 54 L 102 54 C 112 50 110 38 104 40 C 110 32 108 20 102 24 C 106 14 100 4 90 4 C 100 6 100 16 94 26 C 88 14 72 7 55 7 Z" fill="${h}"/>
+<path d="M 18 38 C 14 44 12 52 16 54" fill="none" stroke="${h}" stroke-width="10" stroke-linecap="round"/>
+<path d="M 92 38 C 96 44 98 52 94 54" fill="none" stroke="${h}" stroke-width="10" stroke-linecap="round"/>`;
+    hairFront=`
+<path d="M 33 35 C 37 22 45 15 55 15 C 65 15 73 22 77 35 L 74 36 C 70 24 64 18 55 18 C 46 18 40 24 36 36 Z" fill="${h}"/>
+<path d="M 27 28 C 29 24 35 24 33 28 C 31 32 25 32 27 28 Z" fill="${hhl}" opacity=".7"/>
+<path d="M 51 16 C 53 12 59 12 57 16 C 55 20 49 20 51 16 Z" fill="${hhl}" opacity=".7"/>
+<path d="M 75 27 C 77 23 83 24 81 28 C 79 32 73 31 75 27 Z" fill="${hhl}" opacity=".7"/>
+<path d="M 42 17 C 47 14 63 14 68 17" stroke="${hhl}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  }
+  else if(hs==='long'){
+    hairBack=`
+<path d="M 32 46 C 30 30 36 13 55 10 C 74 13 80 30 78 46 C 70 34 55 31 40 34 Z" fill="${h}"/>
+<path d="M 22 40 C 19 46 18 54 19 62 C 17 68 17 76 19 82 C 17 86 18 90 21 92 L 29 92 C 26 88 25 82 27 78 C 25 72 25 64 27 58 C 25 50 25 44 28 40 Z" fill="${h}"/>
+<path d="M 88 40 C 91 46 92 54 91 62 C 93 68 93 76 91 82 C 93 86 92 90 89 92 L 81 92 C 84 88 85 82 83 78 C 85 72 85 64 83 58 C 85 50 85 44 82 40 Z" fill="${h}"/>
+<path d="M 23 48 C 25 56 25 66 24 74" fill="none" stroke="${hhl}" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+<path d="M 87 48 C 85 56 85 66 86 74" fill="none" stroke="${hhl}" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
+    hairFront=`
+<path d="M 33 33 C 35 21 43 16 55 16 C 67 16 75 21 77 33 C 70 24 63 20 55 20 C 47 20 40 24 33 33 Z" fill="${h}"/>
+<path d="M 41 17 C 47 14 63 14 69 17" stroke="${hhl}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+<path d="M 37 22 C 35 27 34 31 35 33" fill="none" stroke="${hhl}" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+<path d="M 73 22 C 75 27 76 31 75 33" fill="none" stroke="${hhl}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
+  }
+  else if(hs==='neat'){
+    hairBack=`<path d="M 32 45 C 30 30 36 13 55 10 C 74 13 80 30 78 45 C 70 33 55 30 40 33 Z" fill="${h}"/>`;
+    hairFront=`
+<path d="M 33 33 C 35 21 43 16 55 16 C 67 16 75 21 77 33 C 70 24 63 20 55 20 C 47 20 40 24 33 33 Z" fill="${h}"/>
+<path d="M 39 17 C 46 13 64 14 71 17" stroke="${hhl}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".65"/>
+<path d="M 55 16 C 55 21 54 27 54 33" fill="none" stroke="${hhl}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+<path d="M 40 18 C 38 23 37 28 38 33" fill="none" stroke="${hhl2}" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M 70 18 C 72 23 73 28 72 33" fill="none" stroke="${hhl2}" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M 33 33 C 40 23 50 18 57 17 C 45 18 36 24 33 33 Z" fill="${hsd}" opacity=".18"/>`;
+  }
+  else if(hs==='wavy'){
+    hairBack=`
+<path d="M 32 46 C 30 30 36 13 55 10 C 74 13 80 30 78 46 C 70 34 55 31 40 34 Z" fill="${h}"/>
+<path d="M 22 40 C 18 46 21 54 26 50 C 21 56 19 64 24 68 C 19 72 20 82 26 84 C 22 88 22 94 26 94 L 30 94 C 26 90 26 84 30 84 C 25 80 26 70 31 68 C 26 64 28 56 33 50 C 28 54 25 46 22 40 Z" fill="${h}"/>
+<path d="M 88 40 C 92 46 89 54 84 50 C 89 56 91 64 86 68 C 91 72 90 82 84 84 C 88 88 88 94 84 94 L 80 94 C 84 90 84 84 80 84 C 85 80 84 70 79 68 C 84 64 82 56 77 50 C 82 54 85 46 88 40 Z" fill="${h}"/>
+<path d="M 22 50 C 25 57 23 64 21 71" fill="none" stroke="${hhl}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+<path d="M 88 50 C 85 57 87 64 89 71" fill="none" stroke="${hhl}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>`;
+    hairFront=`
+<path d="M 33 33 C 35 21 43 16 55 16 C 67 16 75 21 77 33 C 70 24 63 20 55 20 C 47 20 40 24 33 33 Z" fill="${h}"/>
+<path d="M 41 17 C 47 14 63 14 69 17" stroke="${hhl}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M 36 23 C 34 28 35 32 33 33" fill="none" stroke="${hhl}" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+<path d="M 74 23 C 76 28 75 32 77 33" fill="none" stroke="${hhl}" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>`;
+  }
+  else if(hs==='afro'){
+    hairBack=`
+<path d="M 55 5 C 34 5 16 14 10 28 C 4 16 4 4 14 2 C 4 2 -2 12 2 22 C -4 18 -6 32 2 40 C -4 38 -6 52 4 56 L 106 56 C 116 52 114 38 108 40 C 116 32 114 18 108 22 C 112 12 106 2 96 2 C 106 4 106 16 100 28 C 94 14 76 5 55 5 Z" fill="${h}"/>
+<path d="M 14 38 C 10 44 8 52 12 56" fill="none" stroke="${h}" stroke-width="12" stroke-linecap="round"/>
+<path d="M 96 38 C 100 44 102 52 98 56" fill="none" stroke="${h}" stroke-width="12" stroke-linecap="round"/>`;
+    hairFront=`
+<path d="M 10 56 C 10 34 20 16 34 9 C 44 4 66 4 76 9 C 90 16 100 34 100 56 L 96 55 C 96 35 86 18 74 12 C 65 7 45 7 36 12 C 24 18 14 35 14 55 Z" fill="${h}"/>
+<ellipse cx="55" cy="8" rx="20" ry="6" fill="${hhl}" opacity=".4"/>
+<path d="M 20 18 C 24 13 30 14 28 20" fill="none" stroke="${hhl}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+<path d="M 42 7 C 46 2 52 4 50 9" fill="none" stroke="${hhl}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+<path d="M 64 7 C 68 2 74 5 72 10" fill="none" stroke="${hhl}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+<path d="M 80 13 C 86 9 90 13 88 18" fill="none" stroke="${hhl}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
+  }
+  else if(hs==='bob'){
+    hairBack=`
+<path d="M 32 46 C 30 30 36 13 55 10 C 74 13 80 30 78 46 C 70 34 55 31 40 34 Z" fill="${h}"/>
+<path d="M 22 40 L 32 40 L 32 70 C 32 72 30 73 28 72 L 22 70 Z" fill="${h}"/>
+<path d="M 88 40 L 78 40 L 78 70 C 78 72 80 73 82 72 L 88 70 Z" fill="${h}"/>
+<path d="M 32 70 C 44 76 66 76 78 70 L 78 73 C 66 79 44 79 32 73 Z" fill="${h}"/>
+<path d="M 32 70 C 44 76 66 76 78 70" fill="none" stroke="${hsd}" stroke-width="2.2"/>`;
+    hairFront=`
+<path d="M 33 33 C 35 21 43 16 55 16 C 67 16 75 21 77 33 C 70 24 63 20 55 20 C 47 20 40 24 33 33 Z" fill="${h}"/>
+<path d="M 41 17 C 47 14 63 14 69 17" stroke="${hhl}" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M 37 22 C 35 27 34 31 35 33" fill="none" stroke="${hhl}" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+<path d="M 73 22 C 75 27 76 31 75 33" fill="none" stroke="${hhl}" stroke-width="2" stroke-linecap="round" opacity=".65"/>`;
+  }
+
+  // ── Top/shirt geometry ──
+  const isLong=['sweater','hoodie','cardigan','blouse'].includes(ts);
+  const isCrop=ts==='crop';
+  const bodyBot=isCrop?128:152;
+  const armBot=isLong?152:116;
+
+  let topSh=`
+    <path d="M 38,84 L 38,${bodyBot} L 72,${bodyBot} L 72,84 Q 63,77 55,77 Q 47,77 38,84 Z" fill="${tc}"/>
+    <path d="M 22,91 L 21,${armBot} Q 23,${armBot+7} 29,${armBot+7} L 38,${armBot+7} L 38,91 Z" fill="${tc}"/>
+    <path d="M 88,91 L 89,${armBot} Q 87,${armBot+7} 81,${armBot+7} L 72,${armBot+7} L 72,91 Z" fill="${tc}"/>`;
+
+  if(ts==='hoodie'){
+    topSh+=`<ellipse cx="55" cy="76" rx="18" ry="9" fill="${dk}"/>
+    <line x1="51" y1="84" x2="49" y2="112" stroke="rgba(0,0,0,.28)" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="59" y1="84" x2="61" y2="112" stroke="rgba(0,0,0,.28)" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="43" y="120" width="24" height="18" rx="4" fill="${dk}"/>`;
+  } else if(ts==='cardigan'){
+    topSh+=`<line x1="50" y1="84" x2="49" y2="${bodyBot}" stroke="${dk}" stroke-width="2"/>
+    <line x1="60" y1="84" x2="61" y2="${bodyBot}" stroke="${dk}" stroke-width="2"/>
+    <circle cx="55" cy="105" r="2.5" fill="rgba(255,255,255,.75)" stroke="${dk}" stroke-width="1"/>
+    <circle cx="55" cy="118" r="2.5" fill="rgba(255,255,255,.75)" stroke="${dk}" stroke-width="1"/>
+    <circle cx="55" cy="131" r="2.5" fill="rgba(255,255,255,.75)" stroke="${dk}" stroke-width="1"/>`;
+  } else if(ts==='jersey'){
+    topSh+=`<text x="55" y="126" text-anchor="middle" fill="white" font-size="20" font-weight="900" opacity=".85">12</text>
+    <rect x="38" y="92" width="8" height="24" fill="${lt}"/><rect x="64" y="92" width="8" height="24" fill="${lt}"/>`;
+  } else if(ts==='sweater'){
+    topSh+=`<rect x="21" y="${armBot}" width="17" height="6" rx="3" fill="${dk}"/>
+    <rect x="72" y="${armBot}" width="17" height="6" rx="3" fill="${dk}"/>`;
+  } else {
+    // collar arc for tee / blouse / crop / default
+    topSh+=`<path d="M 43,84 Q 55,77 67,84 Q 60,92 55,92 Q 50,92 43,84 Z" fill="${dk}"/>`;
+  }
+  // Hands or bare arms below short sleeves
+  if(isLong){
+    topSh+=`<ellipse cx="29" cy="${armBot+13}" rx="8" ry="6" fill="${skin}"/>
+    <ellipse cx="81" cy="${armBot+13}" rx="8" ry="6" fill="${skin}"/>`;
+  } else {
+    topSh+=`<rect x="22" y="115" width="16" height="28" rx="7" fill="${skin}"/>
+    <rect x="72" y="115" width="16" height="28" rx="7" fill="${skin}"/>
+    <ellipse cx="30" cy="145" rx="8" ry="6" fill="${skin}"/>
+    <ellipse cx="80" cy="145" rx="8" ry="6" fill="${skin}"/>`;
+  }
+
+  // ── Bottom clothing ──
+  let btmSh='';
+  const waistY=bodyBot;
+  if(bs==='skirt'){
+    btmSh=`<rect x="38" y="${waistY}" width="34" height="8" rx="4" fill="${dk}"/>
+    <path d="M 38,${waistY+7} L 20,212 L 90,212 L 72,${waistY+7} Z" fill="${bc}"/>
+    <line x1="55" y1="${waistY+7}" x2="55" y2="212" stroke="${lt}" stroke-width="1.2"/>
+    <line x1="38" y1="${waistY+7}" x2="24" y2="212" stroke="${lt}" stroke-width="1"/>
+    <line x1="72" y1="${waistY+7}" x2="86" y2="212" stroke="${lt}" stroke-width="1"/>
+    <rect x="36" y="208" width="15" height="14" rx="6" fill="${skin}"/>
+    <rect x="59" y="208" width="15" height="14" rx="6" fill="${skin}"/>`;
+  } else if(bs==='shorts'||bs==='bshorts'){
+    btmSh=`<rect x="38" y="${waistY}" width="34" height="9" rx="4" fill="${dk}"/>
+    <path d="M 38,${waistY+8} L 36,188 L 53,188 L 55,172 L 57,188 L 74,188 L 72,${waistY+8} Z" fill="${bc}"/>
+    ${bs==='bshorts'?`<rect x="38" y="${waistY+8}" width="8" height="${188-waistY-8}" fill="${lt}"/><rect x="64" y="${waistY+8}" width="8" height="${188-waistY-8}" fill="${lt}"/>`:``}
+    <rect x="36" y="185" width="17" height="30" rx="7" fill="${skin}"/>
+    <rect x="57" y="185" width="17" height="30" rx="7" fill="${skin}"/>`;
+  } else if(bs==='leggings'){
+    btmSh=`<rect x="38" y="${waistY}" width="34" height="8" rx="4" fill="${dk}"/>
+    <path d="M 38,${waistY+7} L 36,218 L 53,218 L 55,174 L 57,218 L 74,218 L 72,${waistY+7} Z" fill="${bc}"/>
+    <line x1="40" y1="175" x2="39" y2="212" stroke="rgba(255,255,255,.12)" stroke-width="4" stroke-linecap="round"/>
+    <line x1="70" y1="175" x2="71" y2="212" stroke="rgba(255,255,255,.12)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="36" y="213" width="17" height="7" rx="3" fill="${dk}"/>
+    <rect x="57" y="213" width="17" height="7" rx="3" fill="${dk}"/>`;
+  } else if(bs==='sweats'){
+    btmSh=`<rect x="37" y="${waistY}" width="36" height="10" rx="5" fill="${dk}"/>
+    <path d="M 37,${waistY+9} L 33,218 L 52,218 L 55,174 L 58,218 L 77,218 L 73,${waistY+9} Z" fill="${bc}"/>
+    <rect x="33" y="213" width="19" height="8" rx="4" fill="${dk}"/>
+    <rect x="58" y="213" width="19" height="8" rx="4" fill="${dk}"/>`;
+  } else if(bs==='cargo'){
+    btmSh=`<rect x="37" y="${waistY}" width="36" height="9" rx="4" fill="${dk}"/>
+    <path d="M 37,${waistY+8} L 35,218 L 53,218 L 55,174 L 57,218 L 75,218 L 73,${waistY+8} Z" fill="${bc}"/>
+    <rect x="36" y="170" width="14" height="14" rx="2" fill="${bc}" stroke="${dk}" stroke-width="1.5"/>
+    <rect x="60" y="170" width="14" height="14" rx="2" fill="${bc}" stroke="${dk}" stroke-width="1.5"/>`;
+  } else {
+    // jeans / default trousers
+    btmSh=`<rect x="38" y="${waistY}" width="34" height="8" rx="4" fill="${dk}"/>
+    <path d="M 38,${waistY+7} L 36,218 L 53,218 L 55,174 L 57,218 L 74,218 L 72,${waistY+7} Z" fill="${bc}"/>
+    <line x1="55" y1="${waistY+7}" x2="55" y2="174" stroke="${dk}" stroke-width="1.3"/>
+    <line x1="37" y1="${waistY+7}" x2="36" y2="218" stroke="${dk}" stroke-width="1"/>
+    <line x1="73" y1="${waistY+7}" x2="74" y2="218" stroke="${dk}" stroke-width="1"/>
+    <rect x="36" y="213" width="17" height="7" rx="3" fill="${dk}" opacity=".5"/>
+    <rect x="57" y="213" width="17" height="7" rx="3" fill="${dk}" opacity=".5"/>`;
+  }
+
+  return `<svg viewBox="0 0 110 224" xmlns="http://www.w3.org/2000/svg">
+    ${hairBack}
+    <ellipse cx="32" cy="44" rx="4" ry="6" fill="${skin}"/>
+    <ellipse cx="78" cy="44" rx="4" ry="6" fill="${skin}"/>
+    <ellipse cx="55" cy="44" rx="23" ry="26" fill="${skin}"/>
+    <ellipse cx="46" cy="41" rx="6" ry="6.5" fill="#fff"/>
+    <ellipse cx="64" cy="41" rx="6" ry="6.5" fill="#fff"/>
+    <circle cx="47" cy="42" r="4.2" fill="#3d2b1f"/>
+    <circle cx="65" cy="42" r="4.2" fill="#3d2b1f"/>
+    <circle cx="47" cy="42.5" r="2.4" fill="#111"/>
+    <circle cx="65" cy="42.5" r="2.4" fill="#111"/>
+    <circle cx="48.5" cy="40" r="1.6" fill="#fff"/>
+    <circle cx="66.5" cy="40" r="1.6" fill="#fff"/>
+    <path d="M 42 36 Q 46 33 50 36" fill="none" stroke="${h}" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 60 36 Q 64 33 68 36" fill="none" stroke="${h}" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="40" cy="51" rx="5" ry="3.5" fill="#ffb3a7" opacity=".45"/>
+    <ellipse cx="70" cy="51" rx="5" ry="3.5" fill="#ffb3a7" opacity=".45"/>
+    <ellipse cx="55" cy="54" rx="2.5" ry="1.8" fill="rgba(0,0,0,.1)"/>
+    <path d="M 48 59 Q 55 66 62 59" fill="none" stroke="#cc6666" stroke-width="2" stroke-linecap="round"/>
+    ${hairFront}
+    <rect x="49" y="68" width="12" height="16" rx="5" fill="${skin}"/>
+    ${topSh}
+    ${btmSh}
+    ${weaponForChar(av.weapon??0)}
+  </svg>`;
+}
+
+// Draws weapon in character coordinate space (viewBox 0 0 110 224).
+// Right hand (viewer) is at cx≈80, cy≈143. Grip always near that point.
+function weaponForChar(wi){
+  switch(wi){
+    case 0: return `
+      <g transform="translate(80,143) rotate(-30)">
+        <rect x="-3" y="-44" width="6" height="40" rx="2" fill="#fdd835"/>
+        <rect x="-3" y="-46" width="6" height="4" rx="1" fill="#f8bbd0"/>
+        <rect x="-3" y="-50" width="6" height="4" rx="1" fill="#ffb74d"/>
+        <polygon points="-3,-50 3,-50 0,-57" fill="#ffe0b2"/>
+        <rect x="-3" y="-5" width="6" height="5" rx="1" fill="#f8bbd0"/>
+        <rect x="-5" y="-3" width="10" height="3" rx="1" fill="#ff8f00" opacity=".7"/>
+      </g>`;
+    case 1: return `
+      <rect x="58" y="139" width="38" height="8" rx="2" fill="#1565c0"/>
+      <rect x="58" y="139" width="38" height="3" rx="2" fill="#1976d2"/>
+      <line x1="65" y1="139" x2="65" y2="147" stroke="#90caf9" stroke-width="1.2"/>
+      <line x1="73" y1="139" x2="73" y2="144" stroke="#90caf9" stroke-width="1"/>
+      <line x1="81" y1="139" x2="81" y2="147" stroke="#90caf9" stroke-width="1.2"/>
+      <line x1="89" y1="139" x2="89" y2="144" stroke="#90caf9" stroke-width="1"/>`;
+    case 2: return `
+      <line x1="80" y1="143" x2="70" y2="97" stroke="#7e57c2" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="70" cy="95" r="7" fill="#ffd54f"/>
+      <circle cx="70" cy="95" r="4.5" fill="#fff9c4"/>
+      <circle cx="70" cy="95" r="2" fill="#fff"/>
+      <line x1="70" y1="84" x2="70" y2="88" stroke="#ffd54f" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="79" y1="87" x2="76" y2="90" stroke="#ffd54f" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="61" y1="87" x2="64" y2="90" stroke="#ffd54f" stroke-width="1.8" stroke-linecap="round"/>`;
+    case 3: return `
+      <rect x="78" y="93" width="4" height="46" rx="1.5" fill="#b0bec5"/>
+      <rect x="78.5" y="93" width="1.5" height="46" rx="1" fill="#eceff1" opacity=".7"/>
+      <rect x="72" y="133" width="16" height="5" rx="2" fill="#5d4037"/>
+      <rect x="78" y="138" width="4" height="11" rx="2" fill="#6d4c41"/>`;
+    case 4: return `
+      <rect x="59" y="118" width="28" height="32" rx="3" fill="#7b1fa2"/>
+      <rect x="72" y="118" width="2.5" height="32" fill="#6a1b9a"/>
+      <rect x="61" y="120" width="9" height="28" rx="2" fill="#9c27b0" opacity=".6"/>
+      <rect x="75" y="120" width="10" height="28" rx="2" fill="#9c27b0" opacity=".6"/>
+      <path d="M63 128 L69 128 M63 134 L69 134 M63 140 L69 140" stroke="#e1bee7" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M75 128 L83 128 M75 134 L83 134 M75 140 L83 140" stroke="#e1bee7" stroke-width="1.2" stroke-linecap="round"/>
+      <text x="71" y="116" text-anchor="middle" font-size="6" fill="#ffd54f">★</text>`;
+    case 5: return `
+      <rect x="78" y="88" width="4" height="55" rx="2" fill="#8d6e63"/>
+      <rect x="79" y="88" width="1.5" height="55" rx="1" fill="rgba(255,255,255,.2)"/>
+      <circle cx="80" cy="85" r="10" fill="#7c4dff" opacity=".9"/>
+      <circle cx="80" cy="85" r="7" fill="#b39ddb"/>
+      <circle cx="80" cy="85" r="4" fill="#e1bee7"/>
+      <circle cx="80" cy="85" r="2" fill="#fff"/>`;
+    case 6: return `
+      <path d="M 72 98 Q 87 123 72 148" fill="none" stroke="#e64a19" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="72" y1="98" x2="72" y2="148" stroke="#bf360c" stroke-width="2"/>
+      <line x1="73" y1="123" x2="90" y2="123" stroke="#8d6e63" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="90,123 84,120 84,126" fill="#ffd54f"/>`;
+    case 7: return `
+      <rect x="56" y="136" width="30" height="13" rx="4" fill="#00838f"/>
+      <rect x="56" y="136" width="30" height="5" rx="4" fill="#00acc1"/>
+      <rect x="83" y="139" width="10" height="7" rx="3" fill="#006064"/>
+      <rect x="63" y="146" width="14" height="8" rx="2" fill="#006064"/>
+      <ellipse cx="94" cy="142" rx="3.5" ry="3.5" fill="#00e5ff"/>
+      <line x1="94" y1="142" x2="100" y2="142" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>`;
+    default: return '';
+  }
+}
+
+function renderPreview(el,av){
+  el.innerHTML=`<div class="pf-char">${buildCharSVG(av)}</div>`;
+}
+
+function navAvatarSVG(){return buildCharSVG(S.av).replace('viewBox="0 0 110 224"','viewBox="10 5 90 90"')}
+
+// ══════════════════════════════════════════════════════
+//  SCREEN MANAGER
+// ══════════════════════════════════════════════════════
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function navHTML(showFlags){
+  return (showFlags?`<button class="nav-flags" onclick="goGradeSelect()" title="Change Grade">🏁🏁</button>`:'')
+    +`<div class="nav-avatar" onclick="goProfile()" title="Profile">${navAvatarSVG()}</div>`;
+}
+function refreshNavs(){
+  ['game-nav','mg-nav','quiz-nav'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=navHTML(true)});
+  const tn=document.getElementById('track-nav');if(tn)tn.innerHTML=`<div class="nav-avatar" onclick="goProfile()" title="Profile">${navAvatarSVG()}</div>`;
+}
+let _profileFrom='grade-screen';
+function goProfile(){
+  const active=document.querySelector('.screen.active');
+  _profileFrom=active?active.id:'grade-screen';
+  const fullSvg=buildCharSVG(S.av).replace('viewBox="0 0 110 224"','viewBox="10 5 90 90"');
+  document.getElementById('prof-av-wrap').innerHTML=fullSvg;
+  document.getElementById('prof-uname').textContent=S.username||'Player';
+  document.getElementById('prof-back-btn').onclick=()=>show(_profileFrom);
+  show('profile-screen');
+}
+function goStats(){
+  const quizDone=S.done.filter(gl=>posOf(gl)===4).length;
+  const xpCap=Math.max(S.xp,1);
+  document.getElementById('stats-xp').textContent=S.xp;
+  document.getElementById('xp-bar').style.width=Math.min((S.xp%50)/50*100,100)+'%';
+  document.getElementById('stats-done').textContent=S.done.length;
+  document.getElementById('stats-quiz').textContent=quizDone;
+  show('stats-screen');
+}
+function goLeaderboard(){
+  // Collect all sq4_ profiles from localStorage
+  const players=[];
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(!key.startsWith('sq4_'))continue;
+    try{
+      const d=JSON.parse(localStorage.getItem(key));
+      if(d&&d.username){
+        players.push({username:d.username,xp:d.xp||0,done:(d.done||[]).length,av:d.av||getDefaultS().av});
+      }
+    }catch(e){}
+  }
+  players.sort((a,b)=>b.xp-a.xp);
+  const top=players.slice(0,10);
+  const medals=['🥇','🥈','🥉'];
+  const rankClass=['gold','silver','bronze'];
+  document.getElementById('lb-list').innerHTML=top.length===0
+    ?`<div class="lb-empty">No players yet — complete some levels to appear here!</div>`
+    :top.map((p,i)=>{
+      const isMe=p.username.toLowerCase()===S.username.toLowerCase();
+      const avSvg=buildCharSVG(p.av).replace('viewBox="0 0 110 224"','viewBox="10 5 90 90"');
+      const rankDisp=i<3?`<span class="lb-rank ${rankClass[i]}">${medals[i]}</span>`
+                        :`<span class="lb-rank">#${i+1}</span>`;
+      return `<div class="lb-row${isMe?' lb-me':''}">
+        ${rankDisp}
+        <div class="lb-av">${avSvg}</div>
+        <div class="lb-info">
+          <div class="lb-name">${p.username}${isMe?' (you)':''}</div>
+          <div class="lb-xp"><span>${p.xp} XP</span> · ${p.done} levels done</div>
+        </div>
+      </div>`;
+    }).join('');
+  show('leaderboard-screen');
+}
+
+const GRADE_META=[
+  {emoji:'🌱',name:'Kindergarten',hint:'Simple 3-letter words'},
+  {emoji:'⭐',name:'1st Grade',   hint:'Short vowel words'},
+  {emoji:'🚀',name:'2nd Grade',   hint:'Blends & digraphs'},
+  {emoji:'🦁',name:'3rd Grade',   hint:'Multi-syllable words'},
+  {emoji:'🔥',name:'4th Grade',   hint:'Longer challenge words'},
+  {emoji:'💎',name:'5th Grade',   hint:'Advanced vocabulary'},
+  {emoji:'🎯',name:'6th Grade',   hint:'Complex word patterns'},
+  {emoji:'🧠',name:'7th Grade',   hint:'Advanced challenge words'},
+  {emoji:'👑',name:'8th Grade',   hint:'Expert level vocabulary'},
+  {emoji:'🏆',name:'9th Grade',   hint:'High school vocabulary'},
+  {emoji:'⚡',name:'10th Grade',  hint:'Advanced literary words'},
+  {emoji:'🌟',name:'11th Grade',  hint:'SAT & ACT level words'},
+  {emoji:'🎓',name:'12th Grade',  hint:'College-level mastery'},
+];
+function goGradeSelect(){
+  document.getElementById('grade-grid').innerHTML=GRADE_META.map((g,i)=>
+    `<button class="grade-btn" onclick="pickGrade(${i})">
+       <span class="g-emoji">${g.emoji}</span>
+       <span class="g-name">${g.name}</span>
+       <span class="g-hint">${g.hint}</span>
+     </button>`
+  ).join('');
+  show('grade-screen');
+}
+function pickGrade(i){S.viewSet=i;S.viewPage=0;goTrack();}
+function goTrack(){
+  // Auto-jump to the page containing the next unlocked/current level
+  const si=S.viewSet;
+  for(let pos=0;pos<30;pos++){
+    const gl=globalL(si,pos);
+    if(!S.done.includes(gl)&&(pos===0||S.done.includes(globalL(si,pos-1)))){
+      S.viewPage=Math.floor(pos/5);break;
+    }
+  }
+  renderTrack();show('track-screen');
+}
+function goAvatar(){renderAvatarScreen(false);show('avatar-screen')}
+
+// ══════════════════════════════════════════════════════
+//  AVATAR SCREEN
+// ══════════════════════════════════════════════════════
+function renderAvatarScreen(isFirst){
+  const skin=SKINS[S.av.skin];
+  document.getElementById('gold-counter').textContent='🪙 '+(S.gold??100);
+  // skin row
+  document.getElementById('skin-row').innerHTML=SKINS.map((c,i)=>
+    `<div class="skin-dot ${S.av.skin===i?'sel':''}" style="background:${c}" onclick="pickSkin(${i})" title="${SKIN_NAMES[i]}"></div>`
+  ).join('');
+  // face grid
+  const uF=S.unlockedFaces||[0,1];
+  document.getElementById('face-grid').innerHTML=FACES.map((f,i)=>{
+    const ok=uF.includes(i),sel=S.av.face===i;
+    const act=ok?`pickFace(${i})`:`unlockItem('face',${i})`;
+    return `<div class="opt-item ${sel?'sel':''} ${ok?'':'locked'}" onclick="${act}">${faceSVG(i,skin)}${ok?'':`<div class="lock-badge">🔒 50🪙</div>`}<span class="opt-lbl">${f.label}</span></div>`;
+  }).join('');
+  // top grid
+  const uT=S.unlockedTops||[0,1];
+  document.getElementById('top-grid').innerHTML=TOPS.map((t,i)=>{
+    const ok=uT.includes(i),sel=S.av.top===i;
+    const act=ok?`pickTop(${i})`:`unlockItem('top',${i})`;
+    return `<div class="opt-item ${sel?'sel':''} ${ok?'':'locked'}" onclick="${act}">${topSVG(i)}${ok?'':`<div class="lock-badge">🔒 50🪙</div>`}<span class="opt-lbl">${t.label}</span></div>`;
+  }).join('');
+  // bottom grid
+  const uB=S.unlockedBtms||[0,1];
+  document.getElementById('bottom-grid').innerHTML=BTMS.map((b,i)=>{
+    const ok=uB.includes(i),sel=S.av.btm===i;
+    const act=ok?`pickBtm(${i})`:`unlockItem('btm',${i})`;
+    return `<div class="opt-item ${sel?'sel':''} ${ok?'':'locked'}" onclick="${act}">${btmSVG(i)}${ok?'':`<div class="lock-badge">🔒 50🪙</div>`}<span class="opt-lbl">${b.label}</span></div>`;
+  }).join('');
+  // weapon grid
+  const uW=S.unlockedWeapons||[0,1];
+  document.getElementById('weapon-grid').innerHTML=WEAPONS.map((w,i)=>{
+    const ok=uW.includes(i),sel=(S.av.weapon??0)===i;
+    const act=ok?`pickWeapon(${i})`:`unlockItem('weapon',${i})`;
+    return `<div class="opt-item ${sel?'sel':''} ${ok?'':'locked'}" onclick="${act}">${weaponSVG(i)}${ok?'':`<div class="lock-badge">🔒 ${w.price}🪙</div>`}<span class="opt-lbl">${w.label}</span></div>`;
+  }).join('');
+  renderPreview(document.getElementById('av-preview-fig'),S.av);
+  const inp=document.getElementById('username-input');
+  inp.value=S.username||'';
+  inp.style.borderColor='';
+  document.getElementById('save-av-btn').textContent=isFirst?"Let's Play! →":"Save & Back";
+  // Live feedback: show whether name has an existing save
+  function updateUsernameStatus(){
+    const n=inp.value.trim();
+    const hasSave=n&&!!localStorage.getItem(saveKey(n));
+    const st=document.getElementById('username-status');
+    const btn=document.getElementById('save-av-btn');
+    if(!n){st.textContent='';return;}
+    if(hasSave){
+      st.textContent='✓ Welcome back, '+n+'! Your progress will be loaded.';
+      st.style.color='#a5d6a7';
+      btn.textContent='▶ Continue!';
+    } else {
+      st.textContent='✨ New player — create your avatar first!';
+      st.style.color='rgba(255,255,255,.75)';
+      btn.textContent=isFirst?"Let's Play! →":"Save & Back";
+    }
+  }
+  inp.oninput=updateUsernameStatus;
+  updateUsernameStatus();
+}
+function pickSkin(i){S.av.skin=i;renderAvatarScreen(S.isFirst)}
+function pickFace(i){S.av.face=i;renderAvatarScreen(S.isFirst)}
+function pickTop(i) {S.av.top=i; renderAvatarScreen(S.isFirst)}
+function pickBtm(i) {S.av.btm=i; renderAvatarScreen(S.isFirst)}
+function pickWeapon(i){S.av.weapon=i;renderAvatarScreen(S.isFirst)}
+function saveAvatar(){
+  const n=document.getElementById('username-input').value.trim();
+  if(!n){document.getElementById('username-input').focus();document.getElementById('username-input').style.borderColor='#ff6b6b';return;}
+  const existing=localStorage.getItem(saveKey(n));
+  const newAv=S.av; // always keep what the user just configured
+  if(existing){
+    // Returning player — load their progress but apply the avatar they just chose
+    try{S={...getDefaultS(),...JSON.parse(existing)};}catch(e){S=getDefaultS();}
+    S.av=newAv;
+  } else {
+    // New player — keep avatar choices made on this screen, reset progress
+    S=getDefaultS();
+    S.av=newAv;
+    S.isFirst=false;
+  }
+  S.username=n;
+  saveS();refreshNavs();goGradeSelect();
+}
+function itemPrice(type,i){return type==='weapon'?WEAPONS[i].price:50;}
+function unlockItem(type,i){
+  const price=itemPrice(type,i);
+  if((S.gold||0)<price){showToast(`Need ${price}🪙! Complete more levels to earn gold.`);return;}
+  S.gold=(S.gold||0)-price;
+  if(type==='face'){S.unlockedFaces=[...(S.unlockedFaces||[0,1]),i];S.av.face=i;}
+  else if(type==='top'){S.unlockedTops=[...(S.unlockedTops||[0,1]),i];S.av.top=i;}
+  else if(type==='btm'){S.unlockedBtms=[...(S.unlockedBtms||[0,1]),i];S.av.btm=i;}
+  else if(type==='weapon'){S.unlockedWeapons=[...(S.unlockedWeapons||[0,1]),i];S.av.weapon=i;}
+  else{S.unlockedBtms=[...(S.unlockedBtms||[0,1]),i];S.av.btm=i;}
+  saveS();renderAvatarScreen(S.isFirst);showToast('Unlocked! 🎉');
+}
+function showToast(msg){
+  let t=document.getElementById('av-toast');
+  if(!t){t=document.createElement('div');t.id='av-toast';t.className='av-toast';document.getElementById('avatar-screen').appendChild(t);}
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ══════════════════════════════════════════════════════
+//  TRACK SCREEN
+// ══════════════════════════════════════════════════════
+// Node positions [x%,y%] in 1000×600 viewBox units
+const NPOS=[
+  [80,360],[240,210],[440,360],[630,440],[860,180]
+];
+const TOTAL_PAGES=6; // 6 pages × 5 levels = 30 levels per set
+function renderTrack(){
+  refreshNavs();
+  const si=S.viewSet;
+  const page=S.viewPage||0;
+  const pageStart=page*5;
+  const gm=GRADE_META[si];
+  document.getElementById('set-label').textContent=`${gm.emoji} ${gm.name}`;
+  document.getElementById('page-pip').textContent=`Page ${page+1} / ${TOTAL_PAGES}`;
+  document.getElementById('page-back-btn').disabled=page===0;
+  document.getElementById('page-fwd-btn').disabled=page>=TOTAL_PAGES-1;
+
+  // SVG path
+  const pts=NPOS;
+  const pathD=`M ${pts[0][0]} ${pts[0][1]}
+    C ${pts[0][0]+80} ${pts[0][1]-80}, ${pts[1][0]-80} ${pts[1][1]+80}, ${pts[1][0]} ${pts[1][1]}
+    S ${pts[2][0]-80} ${pts[2][1]+80}, ${pts[2][0]} ${pts[2][1]}
+    S ${pts[3][0]-60} ${pts[3][1]-80}, ${pts[3][0]} ${pts[3][1]}
+    S ${pts[4][0]-80} ${pts[4][1]+80}, ${pts[4][0]} ${pts[4][1]}`;
+  document.getElementById('track-svg').innerHTML=`
+    <path d="${pathD}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="14" stroke-linecap="round"/>
+    <path d="${pathD}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="5" stroke-dasharray="18 12"/>`;
+
+  document.querySelectorAll('.level-node').forEach(n=>n.remove());
+  const cont=document.getElementById('track-container');
+
+  for(let i=0;i<5;i++){
+    const pos=pageStart+i;          // absolute position within set (0–29)
+    const gl=globalL(si,pos);
+    const type=levelType(pos);
+    const isDone=S.done.includes(gl);
+    const isOpen=pos===0||isDone||(pos>0&&S.done.includes(globalL(si,pos-1)));
+    const isCurr=isOpen&&!isDone;
+    const globalNum=pos+1;          // level number shown to player (1–30)
+
+    const node=document.createElement('div');
+    node.className='level-node';
+    node.style.left=(NPOS[i][0]/10)+'%';
+    node.style.top =(NPOS[i][1]/6) +'%';
+
+    let cls='node-circle ',icon='',tag='';
+    if(!isOpen){
+      cls+='node-locked';icon='🔒';
+      tag=type==='quiz'?'Quiz':type==='minigame'?'Mini Game':`Level ${globalNum}`;
+    } else if(type==='quiz'){
+      cls+=isDone?'node-quiz-done':'node-quiz'+(isCurr?' node-current':'');
+      icon=isDone?'🏆':'⭐'; tag=`Quiz ${Math.floor(pos/5)+1}`;
+    } else if(type==='minigame'){
+      cls+=isDone?'node-done':'node-minigame'+(isCurr?' node-current':'');
+      icon=isDone?'✓':'🎲'; tag='Mini Game';
+    } else {
+      cls+=isDone?'node-done':isCurr?'node-current':'node-unlocked';
+      icon=isDone?'✓':globalNum.toString(); tag=`Level ${globalNum}`;
+    }
+
+    node.innerHTML=`<div class="${cls}" ${isOpen?`onclick="startLevel(${gl})"`:''}>${icon}${!isOpen?'<span class="lock-icon">🔒</span>':''}</div><div class="node-tag">${tag}</div>`;
+    cont.appendChild(node);
+  }
+}
+
+function shiftPage(dir){
+  const next=(S.viewPage||0)+dir;
+  if(next<0||next>=TOTAL_PAGES)return;
+  S.viewPage=next;renderTrack();
+}
+
+// ══════════════════════════════════════════════════════
+//  GAME ENGINE
+// ══════════════════════════════════════════════════════
+let G={};
+
+function startLevel(gl){
+  const si=setOf(gl),pos=posOf(gl);
+  const type=levelType(pos);
+  const raw=wordsFor(si,pos);
+  G={
+    gl,si,pos,type,
+    words:shuffle([...raw]).slice(0,type==='minigame'?4:5),
+    wi:0,score:0,ans:[],answered:false
+  };
+  if(type==='quiz')     startQuiz();
+  else if(type==='minigame') startMG();
+  else                       startSpell();
+}
+
+// ── Speech ──
+function voice(){
+  const vs=speechSynthesis.getVoices();
+  // Prefer high-quality American English voices
+  return vs.find(v=>v.name==='Samantha')||
+         vs.find(v=>v.name==='Ava')||
+         vs.find(v=>v.name==='Allison')||
+         vs.find(v=>v.name==='Alex')||
+         vs.find(v=>v.lang==='en-US'&&v.localService)||
+         vs.find(v=>v.lang.startsWith('en-US'))||
+         vs.find(v=>v.lang.startsWith('en'))||null;
+}
+// Period ensures TTS fully closes final consonant ("sit." not "sit")
+function spokenForm(text){return /^\w+$/.test(text)?text+'.':text;}
+// Rate scales down for short words so every sound is distinct
+function wordRate(text){return text.length<=4?0.68:text.length<=7?0.75:0.82;}
+function makeU(text,rate){
+  const u=new SpeechSynthesisUtterance(spokenForm(text));
+  u.rate=rate;u.pitch=1.0;u.volume=1;
+  const v=voice();if(v)u.voice=v;
+  return u;
+}
+function say(text){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const rate=wordRate(text);
+  const u1=makeU(text,rate);
+  // Say word a second time automatically after a 550ms pause
+  u1.onend=()=>setTimeout(()=>speechSynthesis.speak(makeU(text,rate)),550);
+  speechSynthesis.speak(u1);
+}
+function saySlow(word){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(makeU(word,0.48));
+}
+
+// ── Spelling game ──
+function startSpell(){
+  show('game-screen');
+  document.getElementById('game-level-title').textContent=`Level ${G.pos+1}`;
+  initBattle();buildDots();loadSpellWord();
+}
+function buildDots(){
+  document.getElementById('score-dots').innerHTML=G.words.map(()=>'<div class="sdot"></div>').join('');
+}
+function refreshDots(){
+  document.querySelectorAll('#score-dots .sdot').forEach((d,i)=>{
+    if(G.ans[i]!==undefined){d.classList.add(G.ans[i]?'ok':'bad')}
+  });
+}
+function loadSpellWord(){
+  G.answered=false;
+  const w=G.words[G.wi];
+  document.getElementById('word-counter').textContent=`Word ${G.wi+1} of ${G.words.length}`;
+  document.getElementById('fb-msg').textContent='';
+  document.getElementById('fb-msg').className='fb-msg';
+  const inp=document.getElementById('spell-input');
+  inp.value='';inp.className='';inp.disabled=false;
+  document.getElementById('enter-btn').disabled=false;
+  document.getElementById('next-word-btn').style.display='none';
+  document.getElementById('mic-btn').classList.remove('speaking');
+  const bub=document.getElementById('speech-bubble');
+  bub.textContent='Listen carefully!';bub.classList.add('show');
+  setTimeout(()=>{bub.classList.remove('show');say(w)},700);
+  inp.focus();
+}
+function checkSpell(){
+  if(G.answered){nextSpellWord();return}
+  const w=G.words[G.wi];
+  const attempt=document.getElementById('spell-input').value.trim().toLowerCase();
+  if(!attempt)return;
+  G.answered=true;
+  document.getElementById('enter-btn').disabled=true;
+  document.getElementById('spell-input').disabled=true;
+  const ok=attempt===w.toLowerCase();
+  if(ok)G.score++;
+  G.ans[G.wi]=ok;
+  document.getElementById('spell-input').classList.add(ok?'ok':'bad');
+  const fb=document.getElementById('fb-msg');
+  fb.className='fb-msg '+(ok?'ok':'bad');
+  fb.textContent=ok?'✅ Correct!':'❌ It\'s "'+w+'"';
+  applyBattleDmg(ok);
+  refreshDots();
+  if(!G.battleEnded)document.getElementById('next-word-btn').style.display='block';
+}
+function nextSpellWord(){
+  if(G.battleEnded)return;
+  G.wi++;
+  if(G.wi>=G.words.length)finishLevel();
+  else loadSpellWord();
+}
+function robotReact(cls){
+  // legacy stub — boss-side replaces robot
+}
+function initBattle(){
+  const boss=BOSSES[G.si];
+  const page=Math.floor(G.pos/5); // 0–5
+  G.bossHp=96; G.bossMaxHp=96;
+  G.playerHp=100; G.playerMaxHp=100;
+  G.playerDmg=WEAPONS[S.av.weapon??0].dmg;
+  G.bossAtk=G.type==='minigame'?0:Math.round(5+(G.pos/29)*50);
+  G.battleEnded=false;
+  const stageName=boss.stages[page];
+  const nameTag=document.getElementById('boss-name-tag');
+  if(nameTag)nameTag.textContent=stageName;
+  const figWrap=document.getElementById('boss-fig-wrap');
+  if(figWrap){
+    figWrap.innerHTML=bossSVG(G.si);
+    // Scale boss up slightly per page: 80% on page 0 → 130% on page 5
+    const sz=Math.round(140+page*16);
+    const svg=figWrap.querySelector('svg');
+    if(svg){svg.style.width=sz+'px';svg.style.height=sz+'px';}
+  }
+  updateBattleHUD();
+}
+function updateBattleHUD(){
+  const bBar=document.getElementById('boss-hp-bar');
+  if(!bBar)return;
+  const bPct=Math.max(0,G.bossHp/G.bossMaxHp*100);
+  const pPct=Math.max(0,G.playerHp/G.playerMaxHp*100);
+  bBar.style.width=bPct+'%';
+  const pBar=document.getElementById('player-hp-bar');
+  if(pBar){
+    pBar.style.width=pPct+'%';
+    pBar.style.background=pPct<25?'linear-gradient(90deg,#ef5350,#b71c1c)':pPct<55?'linear-gradient(90deg,#ffa726,#e65100)':'linear-gradient(90deg,#66bb6a,#2e7d32)';
+  }
+  const pNum=document.getElementById('player-hp-num');
+  if(pNum)pNum.textContent=Math.max(0,Math.round(G.playerHp));
+}
+function applyBattleDmg(ok){
+  if(G.battleEnded)return;
+  if(ok){
+    G.bossHp=Math.max(0,(G.bossHp??75)-G.playerDmg);
+    const fw=document.getElementById('boss-fig-wrap');
+    if(fw){fw.classList.remove('b-hit');void fw.offsetWidth;fw.classList.add('b-hit');setTimeout(()=>fw.classList.remove('b-hit'),450);}
+  } else {
+    G.playerHp=Math.max(0,(G.playerHp??100)-G.bossAtk);
+    const fl=document.createElement('div');
+    fl.style.cssText='position:fixed;inset:0;background:rgba(229,57,53,.28);pointer-events:none;z-index:999;animation:fadeFlash .5s ease forwards';
+    document.body.appendChild(fl);setTimeout(()=>fl.remove(),500);
+  }
+  updateBattleHUD();
+  // early end only in spell mode — quiz always runs all questions
+  if(G.type==='spell'&&(G.bossHp<=0||G.playerHp<=0)){
+    G.battleEnded=true;
+    const inp=document.getElementById('spell-input');if(inp)inp.disabled=true;
+    const eb=document.getElementById('enter-btn');if(eb)eb.disabled=true;
+    document.getElementById('next-word-btn').style.display='none';
+    const bub=document.getElementById('speech-bubble');
+    if(bub){bub.textContent=G.bossHp<=0?'Nooo! You defeated me! 😤':'Mwahaha! You lose! 😈';bub.classList.add('show');}
+    setTimeout(finishLevel,1400);
+  }
+}
+
+// ── Mini-game: Scramble ──
+let mgPicked=[],mgUsed=[];
+function startMG(){
+  show('minigame-screen');mgPicked=[];mgUsed=[];
+  loadMGWord();
+}
+function loadMGWord(){
+  G.answered=false;mgPicked=[];mgUsed=[];
+  const w=G.words[G.wi];
+  document.getElementById('mg-ctr').textContent=`Word ${G.wi+1} of ${G.words.length}`;
+  document.getElementById('mg-fb').textContent='';document.getElementById('mg-fb').className='mg-fb';
+  document.getElementById('mg-next-btn').style.display='none';
+  // answer slots
+  document.getElementById('answer-row').innerHTML=w.split('').map((_,i)=>`<div class="aslot" id="asl${i}"></div>`).join('');
+  // scrambled letters
+  const sc=shuffle([...w.split('')]);
+  document.getElementById('scramble-area').innerHTML=sc.map((l,i)=>
+    `<div class="ltile" id="lt${i}" onclick="pickLtr(${i},'${l}')">${l.toUpperCase()}</div>`
+  ).join('');
+  say(w);
+  document.getElementById('mg-mic').onclick=()=>say(w);
+}
+function pickLtr(idx,letter){
+  if(mgUsed.includes(idx))return;
+  const w=G.words[G.wi];
+  if(mgPicked.length>=w.length)return;
+  mgUsed.push(idx);mgPicked.push({idx,letter});
+  document.getElementById(`lt${idx}`).classList.add('used');
+  const si=mgPicked.length-1;
+  const sl=document.getElementById(`asl${si}`);
+  sl.textContent=letter.toUpperCase();sl.classList.add('ok');
+  if(mgPicked.length===w.length)checkMG();
+}
+function checkMG(){
+  if(G.answered)return;G.answered=true;
+  const w=G.words[G.wi];
+  const attempt=mgPicked.map(p=>p.letter).join('');
+  const ok=attempt.toLowerCase()===w.toLowerCase();
+  if(ok)G.score++;
+  w.split('').forEach((l,i)=>{
+    const sl=document.getElementById(`asl${i}`);
+    if(sl){sl.className='aslot';sl.classList.add(attempt[i]?.toLowerCase()===l?'ok':'bad')}
+  });
+  const fb=document.getElementById('mg-fb');
+  fb.className='mg-fb '+(ok?'ok':'bad');
+  fb.textContent=ok?'✅ Correct!':'❌ The word is "'+w+'"';
+  document.getElementById('mg-next-btn').style.display='block';
+}
+document.getElementById('mg-clear-btn').onclick=()=>{
+  const w=G.words[G.wi];mgPicked=[];mgUsed=[];
+  w.split('').forEach((_,i)=>{const s=document.getElementById(`asl${i}`);if(s){s.textContent='';s.className='aslot'}});
+  document.querySelectorAll('.ltile').forEach(t=>t.classList.remove('used'));
+  document.getElementById('mg-fb').textContent='';
+  document.getElementById('mg-next-btn').style.display='none';
+};
+document.getElementById('mg-next-btn').onclick=()=>{G.wi++;G.wi>=G.words.length?finishLevel():loadMGWord()};
+
+// ── Quiz ──
+function startQuiz(){
+  show('quiz-screen');initBattle();loadQuizQ();
+}
+function loadQuizQ(){
+  G.answered=false;
+  const w=G.words[G.wi];
+  document.getElementById('quiz-ctr').textContent=`Question ${G.wi+1} of ${G.words.length}`;
+  document.getElementById('quiz-fb').textContent='';document.getElementById('quiz-fb').className='quiz-fb';
+  document.getElementById('quiz-next-btn').style.display='none';
+  // build 3 wrong options from same set
+  const pool=SETS[G.si].words.filter(x=>x!==w);
+  const wrongs=shuffle(pool).slice(0,3);
+  const opts=shuffle([w,...wrongs]);
+  document.getElementById('quiz-choices').innerHTML=opts.map(o=>
+    `<button class="qc" onclick="checkQuiz('${o}','${w}')">${o}</button>`
+  ).join('');
+  document.getElementById('quiz-mic').onclick=()=>say(w);
+  say(w);
+}
+function checkQuiz(chosen,correct){
+  if(G.answered)return;G.answered=true;
+  const ok=chosen===correct;
+  if(ok)G.score++;
+  applyBattleDmg(ok);
+  document.querySelectorAll('.qc').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===correct)b.classList.add('ok');
+    else if(b.textContent===chosen&&!ok)b.classList.add('bad');
+  });
+  const fb=document.getElementById('quiz-fb');
+  fb.className='quiz-fb '+(ok?'ok':'bad');
+  fb.textContent=ok?'✅ Correct!':'❌ It was "'+correct+'"';
+  document.getElementById('quiz-next-btn').style.display='block';
+}
+document.getElementById('quiz-next-btn').onclick=()=>{if(G.battleEnded)return;G.wi++;G.wi>=G.words.length?finishLevel():loadQuizQ()};
+
+// ── Level finish ──
+function finishLevel(){
+  if(G._finishing)return; G._finishing=true;
+  const total=G.words.length,sc=G.score;
+  const hasBoss=G.type!=='minigame';
+  // pass condition: defeat boss (battle) or 80% score (minigame)
+  const passed=hasBoss?(G.bossHp??1)<=0:Math.round(sc/total*100)>=80;
+  const isFirstPass=passed&&!S.done.includes(G.gl);
+  if(isFirstPass){
+    S.done.push(G.gl);
+    const next=G.gl+1;
+    if(next>S.highest)S.highest=next;
+    S.xp+=(G.type==='quiz'?10:5);
+    S.gold=(S.gold||0)+50;
+    if(G.type==='quiz'&&G.pos===29&&G.si+1<SETS.length){S.viewSet=G.si+1;S.viewPage=0;}
+    saveS();
+  }
+  // stars: battle → based on remaining HP; minigame → based on score
+  let stars='',msg='';
+  if(hasBoss){
+    const pHp=G.playerHp??0;
+    if(passed){
+      stars=pHp>75?'⭐⭐⭐':pHp>30?'⭐⭐':'⭐';
+      msg=pHp>75?'Flawless victory! 🏆':pHp>30?'Monster defeated! 🎉':'You barely survived! 😅';
+    } else {
+      stars='';
+      msg=(G.playerHp??100)<=0?'The monster defeated you! 💀 Try again!':'The boss survived! 😤 Try again!';
+    }
+  } else {
+    const pct=Math.round(sc/total*100);
+    stars=pct===100?'⭐⭐⭐':pct>=80?'⭐⭐':pct>=60?'⭐':'';
+    msg=pct>=80?'Great scrambling! 🎉':'Keep practicing! 💪';
+  }
+  document.getElementById('res-title').textContent=passed?'Level Complete! 🎉':'Try Again! 😅';
+  document.getElementById('res-stars').textContent=stars;
+  document.getElementById('res-score').textContent=`${sc}/${total}`;
+  document.getElementById('res-pct').textContent=hasBoss?`Boss HP left: ${Math.round(G.bossHp??0)}`:`${Math.round(sc/total*100)}% correct`;
+  document.getElementById('res-msg').textContent=msg;
+  document.getElementById('res-gold').textContent=isFirstPass?'+50 🪙':'';
+  const continueBtn=document.getElementById('res-continue-btn');
+  continueBtn.style.display=passed?'':'none';
+  continueBtn.onclick=goTrack;
+  document.getElementById('res-retry-btn').textContent=passed?'Try Again':'Try Again 🔄';
+  document.getElementById('res-retry-btn').onclick=()=>startLevel(G.gl);
+  show('result-screen');
+}
+
+// ══════════════════════════════════════════════════════
+//  EVENT LISTENERS
+// ══════════════════════════════════════════════════════
+document.getElementById('mic-btn').addEventListener('click',()=>{
+  if(G.words)say(G.words[G.wi]);
+});
+document.getElementById('slow-btn').addEventListener('click',()=>{
+  if(G.words)saySlow(G.words[G.wi]);
+});
+document.getElementById('enter-btn').addEventListener('click',checkSpell);
+document.getElementById('spell-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){if(!G.answered)checkSpell();else nextSpellWord()}
+});
+document.getElementById('next-word-btn').addEventListener('click',nextSpellWord);
+
+// ══════════════════════════════════════════════════════
+//  UTILITY
+// ══════════════════════════════════════════════════════
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+loadS();
+if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+refreshNavs();renderAvatarScreen(S.isFirst);show('avatar-screen');
+</script>
+</body>
+</html>
